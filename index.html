@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.7.1
+  Version:    1.8.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.8.0  2026-12-25  Fem spännande frågespår med var sin slutspurt, i blandad ordning.
   1.7.1  2026-12-25  Rättat: en borttagen spelare kan gå med igen.
   1.7.0  2026-12-25  Testspel med tio egna frågor, så att de riktiga inte avslöjas.
   1.6.1  2026-12-25  Tydligare fakta om Eurovision-vinnaren.
@@ -2510,8 +2511,9 @@ const party=n=>{for(let i=0;i<n;i++)setTimeout(burst,i*350)};
 let ac,out,mute=!!store.get('ny26mute');
 function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(out);o.start(s);o.stop(s+d)}
 const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();unpack()}catch{}};
-// Inspelad musik: slingorna har 0,5 s marginal på var sida, spurt är exakt 10 s.
-const AU={raw:{},buf:{},len:{lobby:36.923077,fraga:16,final:30.476190}},TRK=['lobby','fraga','spurt','slut','fanfar','final'];
+// Inspelad musik: slingorna (f1-f5) har 0,5 s marginal på var sida, spurterna (s1-s5) är exakt 10 s.
+let song=1,songs=[];const nextSong=()=>{if(!songs.length){songs=mix([1,2,3,4,5]);if(songs[4]===song)songs.reverse()}song=songs.pop()};
+const AU={raw:{},buf:{},len:{lobby:36.923077,f1:14.545455,f2:16,f3:13.333333,f4:16,f5:14.545455,final:30.476190}},TRK=['lobby','slut','fanfar','final',...[1,2,3,4,5].flatMap(n=>['f'+n,'s'+n])];
 const loadMusic=()=>TRK.forEach(n=>fetch(`ljud/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){AU.raw[n]=b;unpack()}}).catch(()=>{}));
 function unpack(){if(ac)for(const n in AU.raw){const b=AU.raw[n];delete AU.raw[n];ac.decodeAudioData(b).then(x=>AU.buf[n]=x,()=>{})}}
 const tuned=()=>TRK.every(n=>AU.buf[n]);
@@ -2519,7 +2521,7 @@ function sting(n){if(mute||!ac||!AU.buf[n])return false;const s=ac.createBufferS
 function play(n,t,off,loop,dest){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=AU.buf[n];if(loop){s.loop=true;s.loopStart=.5;s.loopEnd=.5+AU.len[n]}s.connect(g).connect(dest);s.start(t,off);MU.src.push(s);return g}
 function band(){const t=ac.currentTime+.03,m=MU.mode;MU.bus=ac.createGain();MU.bus.gain.value=mute||!MU.on?0:1;MU.bus.connect(out);MU.src=[];
 if(m!=='q')return play(m==='end'?'final':'lobby',t,.5,true,MU.bus);
-const l=MU.left-.03;if(l>10){const g=play('fraga',t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play('spurt',x,0,false,MU.bus)}else if(l>.3)play('spurt',t,10-l,false,MU.bus)}
+const l=MU.left-.03;if(l>10){const g=play('f'+song,t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play('s'+song,x,0,false,MU.bus)}else if(l>.3)play('s'+song,t,10-l,false,MU.bus)}
 // Musiken spelas live av webbläsaren (egen slinga, inga ljudfiler). left = sekunder kvar av frågan.
 const MU={src:null,mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
 const hz=n=>440*2**((n-69)/12);
@@ -2586,7 +2588,7 @@ function start(test){wakeAudio();awake();H.test=test===true;let qs=H.test?TESTQ:
 H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=0;ready()}
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
-function ask(){stop();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=-1;
+function ask(){stop();nextSong();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=-1;
 tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);MU.left=l/1000;hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;if(!MU.src)tone(700+(5-s)*90,0,.12,.16)}if(s<=0&&last!==0){last=0;music('');if(!sting('slut')){tone(110,0,.8,.3);tone(104,0,.8,.2)}}if(l<-900)reveal()},100)}
 const bags={};
 function say1(t,v={}){if(!bags[t]?.length)bags[t]=mix(JOKE[t]);return bags[t].pop().replace(/\{(\w)\}/g,(_,k)=>v[k]??'')}
