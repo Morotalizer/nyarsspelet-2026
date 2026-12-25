@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.0.0
+  Version:    1.1.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.1.0  2026-12-25  Bakgrundsmusik i lobby, frågor och final. Tempot och pulsen ökar när tiden tar slut.
   1.0.0  2026-12-25  Första versionen: 24 frågor, QR-anslutning, egna frågor, topplista.
 
   Drift: en enda statisk fil, ingen server. Lägg den på valfri https-adress.
@@ -81,6 +82,7 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 <div class="top"><h2 id="dh">Inställningar</h2><button id="dx">Klar</button></div>
 <label>Tid per fråga <select id="dur"><option value="15">15 sekunder</option><option value="20">20 sekunder</option><option value="30">30 sekunder</option><option value="45">45 sekunder</option></select></label>
 <label class="row"><input type="checkbox" id="shuf" style="width:22px;height:22px"> Blanda frågornas ordning</label>
+<label class="row"><input type="checkbox" id="mus" style="width:22px;height:22px"> Bakgrundsmusik</label>
 <h2 style="font-size:24px">Lägg till egen fråga</h2>
 <form id="nf"><input type="text" id="nq" placeholder="Frågan, t.ex. Vart åkte vi i somras?" aria-label="Fråga" maxlength="140" required>
 <input type="text" id="n0" placeholder="Rätt svar" aria-label="Rätt svar" maxlength="50" required>
@@ -2448,9 +2450,31 @@ for(let i=0;i<46;i++){const v=1+Math.random()*3.200,a=Math.random()*6.283;ps.pus
 function fx(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p[4]>0);for(const p of ps){p[0]+=p[2];p[1]+=p[3];p[3]+=.035;p[4]-=.013;cx.globalAlpha=Math.max(0,p[4]);cx.fillStyle=p[5];cx.fillRect(p[0],p[1],3,3)}cx.globalAlpha=1;if(ps.length)requestAnimationFrame(fx);else fxOn=0}
 const party=n=>{for(let i=0;i<n;i++)setTimeout(burst,i*350)};
 // ---------- Ljud ----------
-let ac,mute=!!store.get('ny26mute');
-function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+d)}
-const wakeAudio=()=>{try{ac=ac||new AudioContext;ac.resume()}catch{}};
+let ac,out,mute=!!store.get('ny26mute');
+function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(out);o.start(s);o.stop(s+d)}
+const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume()}catch{}};
+// Musiken spelas live av webbläsaren (egen slinga, inga ljudfiler). left = sekunder kvar av frågan.
+const MU={mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
+const hz=n=>440*2**((n-69)/12);
+function note(n,at,d,g,type='triangle',to){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz(n),at);if(to)o.frequency.exponentialRampToValueAtTime(hz(to),at+d);v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(g,at+.008);v.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(v).connect(MU.bus);o.start(at);o.stop(at+d+.02)}
+function hat(at,g,d=.05){if(!MU.hiss){MU.hiss=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const b=MU.hiss.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();n.buffer=MU.hiss;f.type='highpass';f.frequency.value=7000;v.gain.setValueAtTime(g,at);v.gain.exponentialRampToValueAtTime(.0001,at+d);n.connect(f).connect(v).connect(MU.bus);n.start(at);n.stop(at+d+.02)}
+const kick=(at,g)=>note(55,at,.16,g,'sine',28);
+function music(mode){if(MU.mode===mode)return;MU.mode=mode;MU.step=0;MU.left=99;if(MU.bus){const b=MU.bus;b.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>b.disconnect(),600);MU.bus=null}}
+function beat(m,k,at){const bar=(k>>4)%4,i=k%16;
+if(m==='q'){const c=[[45,60,64,69],[41,60,65,69],[38,57,62,65],[40,59,64,68]][bar],hot=MU.left<=10,end=MU.left<=5;
+if(i%2===0)note(c[0]+(i%4===2?12:0),at,.17,hot?.15:.12,'triangle');
+if(i%4===0){hat(at,.05);if(hot||i%8===0)kick(at,hot?.34:.2)}else if(hot&&i%2===0)hat(at,.04);
+note(c[1+[0,1,2,1,0,2,1,2][i%8]]+(end?12:0),at,.12,hot?.045:.028,'square');
+if(end)note(76+Math.round((5-Math.max(0,MU.left))*1.6)+(i%2),at,.07,.035,'sawtooth')}
+else{const c=[[48,64,67,72],[45,64,69,72],[41,65,69,72],[43,62,67,71]][bar],f=m==='end';
+if(i%8===0||i%8===3||i%8===6)note(c[0],at,.24,.13,'triangle');if(i%8===4)for(const n of c.slice(1))note(n,at,.2,.026,'triangle');
+if(i%4===0)kick(at,f?.32:.14);if(i%4===2)hat(at,f?.06:.03);
+if([0,3,6,10,12].includes(i))note(c[1+(i+bar)%3]+12,at,.2,f?.06:.032,f?'square':'sine')}}
+setInterval(()=>{if(!ac||ac.state!=='running'||!MU.mode)return;const quiet=mute||!MU.on,now=ac.currentTime;
+if(!MU.bus){MU.bus=ac.createGain();MU.bus.connect(out);MU.next=now+.08}MU.bus.gain.setTargetAtTime(quiet?0:1.4,now,.05);if(MU.next<now)MU.next=now+.05;
+while(MU.next<now+.2){if(!quiet)beat(MU.mode,MU.step,MU.next);MU.step++;
+const bpm=MU.mode==='q'?(MU.left>10?104:104+(10-Math.max(0,MU.left))*8):MU.mode==='end'?126:100;MU.next+=15/bpm}},60);
 const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',awake);
 // ---------- Nät: samma meddelande via båda mäklarna, dubbletter ignoreras ----------
 function link(subs,on){const cs=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'ny26'+rnd(12),reconnectPeriod:1500,connectTimeout:8000,keepalive:20,clean:true});
@@ -2463,7 +2487,7 @@ const room=location.hash.slice(1).toLowerCase();
 
 // ================= VÄRD =================
 function host(){
-let cfg=Object.assign({dur:20,shuf:false,off:[],own:[]},store.get('ny26cfg'));
+let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true},store.get('ny26cfg'));MU.on=cfg.mus;addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:rnd(8),g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5)H=fresh();
@@ -2493,8 +2517,8 @@ function start(){wakeAudio();awake();let qs=act();if(cfg.shuf)qs=mix(qs);H.g=Dat
 H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=0;ready()}
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
-function ask(){stop();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=0;
-tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;tone(700,0,.07)}if(l<-900)reveal()},100)}
+function ask(){stop();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=-1;
+tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);MU.left=l/1000;hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;tone(700+(5-s)*90,0,.12,.16)}if(s<=0&&last!==0){last=0;music('');tone(110,0,.8,.3);tone(104,0,.8,.2)}if(l<-900)reveal()},100)}
 function reveal(){stop();const q=H.qs[H.i];H.ph='rev';for(const[id,p]of Object.entries(H.pl)){const a=H.ans[id];if(a&&a.a===q.c){p.k++;p.d=Math.round(1000*(1-a.t/(H.dur*2000)))+Math.min(p.k-1,5)*50;p.p+=p.d}else{p.k=0;p.d=0}}
 save();draw();pub();[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
 function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;H.ph='end';save();draw();pub();party(16);[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}}}
@@ -2504,11 +2528,11 @@ function hand(r,s){const h=$('#hand');if(!h)return;h.setAttribute('transform',`r
 const clock=()=>`<svg class="clock" viewBox="0 0 100 100" role="timer" aria-label="Tid kvar"><circle cx="50" cy="50" r="48" fill="#fff4e6"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#cf2f3c" stroke-width="7" stroke-dasharray="276.460" transform="rotate(-90 50 50) scale(1 -1) translate(0 -100)"/>${[...Array(12)].map((_,i)=>`<rect x="49" y="12" width="2" height="${i%3?4:8}" fill="#2c0a1e" transform="rotate(${i*30} 50 50)"/>`).join('')}<g id="hand"><path d="M48 50 50 17l2 33z" fill="#2c0a1e"/></g><circle cx="50" cy="50" r="17" fill="#2c0a1e"/><text id="sec" x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="#f3cf8e"></text></svg>`;
 const lead=k=>`<div class="lead">${rank().slice(0,k).map(([,p],i)=>`<div>${i+1}. ${p.e} ${esc(p.n)}<b>${p.p}</b><small>${p.d?'+'+p.d:''}</small></div>`).join('')}</div>`;
 const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="qt">Avsluta spelet</button><button class="go" id="${id}">${label}</button></div>`;
-function draw(){const q=H.qs[H.i],P=H.ph;
+function draw(){const q=H.qs[H.i],P=H.ph;music({lobby:'lobby',q:'q',end:'end'}[P]||'');
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+H.room,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
 M.innerHTML=`<div class="lob"><div><h1>Nyårsspelet 2026</h1><p style="font-size:clamp(18px,2vw,28px)">Vem minns året bäst? Skanna koden med mobilkameran, välj namn och håll tummen redo.</p><h2 id="nn" style="font-size:clamp(22px,2.4vw,34px)"></h2><div class="ppl" id="ppl"></div>
-<div class="row"><button class="go" id="go">Starta spelet</button><button id="st">Inställningar och egna frågor</button></div><p class="soft">${act().length} frågor, ${cfg.dur} sekunder per fråga. Tryck på ett namn för att ta bort spelaren.</p></div>
+<div class="row"><button class="go" id="go">Starta spelet</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button></div><p class="soft">${act().length} frågor, ${cfg.dur} sekunder per fråga. Tryck på ett namn för att ta bort spelaren.</p></div>
 <div>${ok?`<div class="qr">${sq}</div><p class="url">${esc(url)}</p><button id="cp" style="justify-self:center">Kopiera länken</button>`:`<div class="warn"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
 else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">Fråga ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
@@ -2525,10 +2549,11 @@ if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
 addEventListener('keydown',e=>{if($('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
-function qlist(){$('#dur').value=cfg.dur;$('#shuf').checked=cfg.shuf;$('#qc').textContent=`(${act().length})`;$('#ql').innerHTML=pool().map((q,i)=>`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${i>=QUESTIONS.length?`<button data-del="${i-QUESTIONS.length}">Ta bort</button>`:''}</li>`).join('')}
+function qlist(){$('#dur').value=cfg.dur;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#qc').textContent=`(${act().length})`;$('#ql').innerHTML=pool().map((q,i)=>`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${i>=QUESTIONS.length?`<button data-del="${i-QUESTIONS.length}">Ta bort</button>`:''}</li>`).join('')}
 $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][0];cfg.off=cfg.off.filter(x=>x!==q);if(!e.target.checked)cfg.off.push(q);saveCfg();$('#qc').textContent=`(${act().length})`};
 $('#ql').onclick=e=>{const d=e.target.dataset.del;if(d!=null){cfg.own.splice(d,1);saveCfg();qlist()}};
 $('#dur').onchange=e=>{cfg.dur=+e.target.value;saveCfg()};$('#shuf').onchange=e=>{cfg.shuf=e.target.checked;saveCfg()};
+$('#mus').onchange=e=>{MU.on=cfg.mus=e.target.checked;saveCfg()};
 $('#nf').onsubmit=e=>{e.preventDefault();cfg.own.push([...['nq','n0','n1','n2','n3'].map(k=>$('#'+k).value.trim()),'']);saveCfg();e.target.reset();qlist();$('#nq').focus()};
 $('#dx').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>H.ph==='lobby'&&draw());
 connect();save();if(H.ph==='get')ready();else draw();setInterval(pub,2000);awake();party(4)}
