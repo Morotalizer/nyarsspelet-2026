@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.1.0
+  Version:    1.2.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.2.0  2026-12-25  Inspelade arrangemang med riktiga instrument i mappen ljud/. Utan mappen spelas den enklare synten.
   1.1.0  2026-12-25  Bakgrundsmusik i lobby, frågor och final. Tempot och pulsen ökar när tiden tar slut.
   1.0.0  2026-12-25  Första versionen: 24 frågor, QR-anslutning, egna frågor, topplista.
 
-  Drift: en enda statisk fil, ingen server. Lägg den på valfri https-adress.
+  Drift: statiska filer, ingen server. Lägg index.html och mappen ljud/ på valfri https-adress.
   Meddelanden mellan värd och mobiler går via publika MQTT-mäklare (BROKERS nedan)
   i ett slumpat rum. Bara smeknamn, svar och poäng skickas.
 -->
@@ -2452,15 +2453,25 @@ const party=n=>{for(let i=0;i<n;i++)setTimeout(burst,i*350)};
 // ---------- Ljud ----------
 let ac,out,mute=!!store.get('ny26mute');
 function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(out);o.start(s);o.stop(s+d)}
-const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume()}catch{}};
+const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();unpack()}catch{}};
+// Inspelad musik: slingorna har 0,5 s marginal på var sida, spurt är exakt 10 s.
+const AU={raw:{},buf:{},len:{lobby:30.47619,fraga:16,final:30.967742}},TRK=['lobby','fraga','spurt','slut','fanfar','final'];
+const loadMusic=()=>TRK.forEach(n=>fetch(`ljud/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){AU.raw[n]=b;unpack()}}).catch(()=>{}));
+function unpack(){if(ac)for(const n in AU.raw){const b=AU.raw[n];delete AU.raw[n];ac.decodeAudioData(b).then(x=>AU.buf[n]=x,()=>{})}}
+const tuned=()=>TRK.every(n=>AU.buf[n]);
+function sting(n){if(mute||!ac||!AU.buf[n])return false;const s=ac.createBufferSource();s.buffer=AU.buf[n];s.connect(out);s.start();return true}
+function play(n,t,off,loop,dest){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=AU.buf[n];if(loop){s.loop=true;s.loopStart=.5;s.loopEnd=.5+AU.len[n]}s.connect(g).connect(dest);s.start(t,off);MU.src.push(s);return g}
+function band(){const t=ac.currentTime+.03,m=MU.mode;MU.bus=ac.createGain();MU.bus.gain.value=mute||!MU.on?0:1;MU.bus.connect(out);MU.src=[];
+if(m!=='q')return play(m==='end'?'final':'lobby',t,.5,true,MU.bus);
+const l=MU.left-.03;if(l>10){const g=play('fraga',t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play('spurt',x,0,false,MU.bus)}else if(l>.3)play('spurt',t,10-l,false,MU.bus)}
 // Musiken spelas live av webbläsaren (egen slinga, inga ljudfiler). left = sekunder kvar av frågan.
-const MU={mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
+const MU={src:null,mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
 const hz=n=>440*2**((n-69)/12);
 function note(n,at,d,g,type='triangle',to){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz(n),at);if(to)o.frequency.exponentialRampToValueAtTime(hz(to),at+d);v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(g,at+.008);v.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(v).connect(MU.bus);o.start(at);o.stop(at+d+.02)}
 function hat(at,g,d=.05){if(!MU.hiss){MU.hiss=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const b=MU.hiss.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
 const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();n.buffer=MU.hiss;f.type='highpass';f.frequency.value=7000;v.gain.setValueAtTime(g,at);v.gain.exponentialRampToValueAtTime(.0001,at+d);n.connect(f).connect(v).connect(MU.bus);n.start(at);n.stop(at+d+.02)}
 const kick=(at,g)=>note(55,at,.16,g,'sine',28);
-function music(mode){if(MU.mode===mode)return;MU.mode=mode;MU.step=0;MU.left=99;if(MU.bus){const b=MU.bus;b.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>b.disconnect(),600);MU.bus=null}}
+function music(mode){if(MU.mode===mode)return;MU.mode=mode;MU.step=0;MU.left=99;if(MU.bus){const b=MU.bus,q=MU.src;b.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{q?.forEach(s=>{try{s.stop()}catch{}});b.disconnect()},600);MU.bus=MU.src=null}}
 function beat(m,k,at){const bar=(k>>4)%4,i=k%16;
 if(m==='q'){const c=[[45,60,64,69],[41,60,65,69],[38,57,62,65],[40,59,64,68]][bar],hot=MU.left<=10,end=MU.left<=5;
 if(i%2===0)note(c[0]+(i%4===2?12:0),at,.17,hot?.15:.12,'triangle');
@@ -2472,6 +2483,8 @@ if(i%8===0||i%8===3||i%8===6)note(c[0],at,.24,.13,'triangle');if(i%8===4)for(con
 if(i%4===0)kick(at,f?.32:.14);if(i%4===2)hat(at,f?.06:.03);
 if([0,3,6,10,12].includes(i))note(c[1+(i+bar)%3]+12,at,.2,f?.06:.032,f?'square':'sine')}}
 setInterval(()=>{if(!ac||ac.state!=='running'||!MU.mode)return;const quiet=mute||!MU.on,now=ac.currentTime;
+if(MU.src){MU.bus.gain.setTargetAtTime(quiet?0:1,now,.05);return}
+if(tuned()){if(MU.mode==='q'&&MU.left===99)return;if(!MU.bus){band();return}if(MU.mode!=='q'){const m=MU.mode;music('');MU.mode=m;band();return}}
 if(!MU.bus){MU.bus=ac.createGain();MU.bus.connect(out);MU.next=now+.08}MU.bus.gain.setTargetAtTime(quiet?0:1.4,now,.05);if(MU.next<now)MU.next=now+.05;
 while(MU.next<now+.2){if(!quiet)beat(MU.mode,MU.step,MU.next);MU.step++;
 const bpm=MU.mode==='q'?(MU.left>10?104:104+(10-Math.max(0,MU.left))*8):MU.mode==='end'?126:100;MU.next+=15/bpm}},60);
@@ -2518,10 +2531,10 @@ H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexO
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
 function ask(){stop();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=-1;
-tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);MU.left=l/1000;hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;tone(700+(5-s)*90,0,.12,.16)}if(s<=0&&last!==0){last=0;music('');tone(110,0,.8,.3);tone(104,0,.8,.2)}if(l<-900)reveal()},100)}
+tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);MU.left=l/1000;hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;if(!MU.src)tone(700+(5-s)*90,0,.12,.16)}if(s<=0&&last!==0){last=0;music('');if(!sting('slut')){tone(110,0,.8,.3);tone(104,0,.8,.2)}}if(l<-900)reveal()},100)}
 function reveal(){stop();const q=H.qs[H.i];H.ph='rev';for(const[id,p]of Object.entries(H.pl)){const a=H.ans[id];if(a&&a.a===q.c){p.k++;p.d=Math.round(1000*(1-a.t/(H.dur*2000)))+Math.min(p.k-1,5)*50;p.p+=p.d}else{p.k=0;p.d=0}}
-save();draw();pub();[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
-function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;H.ph='end';save();draw();pub();party(16);[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}}}
+save();draw();pub();if(!sting('fanfar'))[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
+function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;H.ph='end';save();draw();pub();party(16);if(!tuned())[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}}}
 const count=()=>{const c=$('#cnt');if(c)c.textContent=H.ph==='q'?`${Object.keys(H.ans).length} av ${Object.keys(H.pl).length} har svarat`:''};
 function ppl(){const n=Object.keys(H.pl).length;$('#ppl').innerHTML=Object.entries(H.pl).map(([id,p])=>`<button data-ko="${id}" title="Ta bort ${esc(p.n)}">${p.e} ${esc(p.n)}</button>`).join('')||'<p class="soft">Ingen har anslutit än.</p>';$('#nn').textContent=n?`${n} med i spelet`:'Väntar på spelare';$('#go').disabled=!n||!act().length}
 function hand(r,s){const h=$('#hand');if(!h)return;h.setAttribute('transform',`rotate(${-360*r} 50 50)`);$('#arc').setAttribute('stroke-dashoffset',(276.460*(1-r)).toFixed(1));$('#sec').textContent=Math.max(0,s)}
@@ -2556,7 +2569,7 @@ $('#dur').onchange=e=>{cfg.dur=+e.target.value;saveCfg()};$('#shuf').onchange=e=
 $('#mus').onchange=e=>{MU.on=cfg.mus=e.target.checked;saveCfg()};
 $('#nf').onsubmit=e=>{e.preventDefault();cfg.own.push([...['nq','n0','n1','n2','n3'].map(k=>$('#'+k).value.trim()),'']);saveCfg();e.target.reset();qlist();$('#nq').focus()};
 $('#dx').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>H.ph==='lobby'&&draw());
-connect();save();if(H.ph==='get')ready();else draw();setInterval(pub,2000);awake();party(4)}
+loadMusic();connect();save();if(H.ph==='get')ready();else draw();setInterval(pub,2000);awake();party(4)}
 
 // ================= SPELARE =================
 function player(room){
