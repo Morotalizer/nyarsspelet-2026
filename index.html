@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.6.1
+  Version:    1.7.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.7.0  2026-12-25  Testspel med tio egna frågor, så att de riktiga inte avslöjas.
   1.6.1  2026-12-25  Tydligare fakta om Eurovision-vinnaren.
   1.6.0  2026-12-25  Domarbordet: skämtsamma kommentarer om spelarna mellan frågorna, på alla skärmar.
   1.5.0  2026-12-25  36 figurer med smeknamn, varav många lite barnförbjudna. Bättre balans i musiken.
@@ -2451,6 +2452,18 @@ const QUESTIONS=[
 ["Vilket parti gick in i regeringen med M, KD och L efter valet?","Centerpartiet","Socialdemokraterna","Miljöpartiet","Sverigedemokraterna","Regeringen tillträdde den 4 december, 82 dagar efter valet."],
 ["Vilken månad släpptes spelet GTA 6?","November","Maj","Augusti","December","Den 19 november fick vi återvända till Vice City."]
 ];
+// ---------- Testspel: helt andra frågor ----------
+const TESTQ=[
+["Vilken är Sveriges största sjö?","Vänern","Vättern","Mälaren","Hjälmaren","Vänern är också EU:s största sjö."],
+["Vilket djur har tre hjärtan?","Bläckfisken","Giraffen","Krokodilen","Kon","Två av hjärtana pumpar blod till gälarna och ett till resten av kroppen."],
+["Hur många tangenter har ett vanligt piano?","88","76","92","104","52 vita och 36 svarta."],
+["Vad kallades Johnny Cash?","Mannen i svart","Kungen","Tågkungen","Gitarrens gudfader","Han klädde sig nästan alltid i svart på scenen."],
+["Vilken planet är störst i vårt solsystem?","Jupiter","Saturnus","Neptunus","Jorden","Jorden får plats mer än tusen gånger i Jupiter."],
+["Vad är huvudingrediensen i guacamole?","Avokado","Gurka","Gröna ärtor","Broccoli","Den mosas med bland annat lime, lök och koriander."],
+["Vilket år vann ABBA Eurovision med ”Waterloo”?","1974","1972","1976","1979","Tävlingen hölls i Brighton i England."],
+["Vad heter Pippi Långstrumps häst?","Lilla Gubben","Herr Nilsson","Brunte","Svarten","Herr Nilsson är apan."],
+["Vad kallas en champagneflaska på 1,5 liter?","Magnum","Jeroboam","Balthazar","Piccolo","Den rymmer lika mycket som två vanliga flaskor."],
+["Hur många minuter går det på ett dygn?","1 440","1 240","1 640","2 400","24 timmar gånger 60 minuter."]];
 // ---------- Domarbordet: {n} = namn, {x} = antal i rad, {s} = sekunder ----------
 const JOKE={
 snabb:['{n} svarade på {s} sekunder. Någon har druckit kaffe.','{n} var klar på {s} sekunder. Så snabbt brukar det bara gå när snapsen kommer in.','{s} sekunder! {n} har snabbare tumme än en tonåring.','{n} drog snabbast i hela Lundby. {s} sekunder.','{n} på {s} sekunder. Vi hoppas att det inte gäller allt i livet.','{n} hann svara innan resten hittat glasögonen.','{n} tryckte på {s} sekunder. Dopningskontroll väntar i köket.'],
@@ -2554,7 +2567,7 @@ const act=()=>pool().filter(q=>!cfg.off.includes(q[0]));
 const rank=()=>Object.entries(H.pl).sort((a,b)=>b[1].p-a[1].p||a[1].n.localeCompare(b[1].n,'sv'));
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
 let L;const connect=()=>{L=link(base()+'p/+',(t,d)=>hear(t.split('/')[3],d))};
-function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k])};
+function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k])};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
 if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
 L.send(base()+'s',d)}
@@ -2568,7 +2581,7 @@ if(H.ph==='q'&&H.pl[id]&&d.g===H.g&&d.i===H.i&&!H.ans[id]&&[0,1,2,3].includes(d.
 const el=performance.now()-t0,t=Math.min(el,Math.max(0,Number(d.t)||0,el-4000));
 H.ans[id]={a:d.a,t:Math.min(t,H.dur*1000)};tone(520,0,.06,.04);count();pub();
 const on=Object.keys(H.pl).filter(k=>Date.now()-(seen[k]||0)<15000);if(on.every(k=>H.ans[k]))later(()=>H.ph==='q'&&reveal(),700)}}
-function start(){wakeAudio();awake();let qs=act();if(cfg.shuf)qs=mix(qs);H.g=Date.now();H.dur=cfg.dur;H.i=0;H.ans={};
+function start(test){wakeAudio();awake();H.test=test===true;let qs=H.test?TESTQ:act();if(cfg.shuf||H.test)qs=mix(qs);H.g=Date.now();H.dur=cfg.dur;H.i=0;H.ans={};
 H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=0;ready()}
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
@@ -2593,7 +2606,7 @@ H.kom=judge(q,pre,lead0);
 save();draw();pub();if(!sting('fanfar'))[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
 function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;H.ph='end';save();draw();pub();party(16);if(!tuned())[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}}}
 const count=()=>{const c=$('#cnt');if(c)c.textContent=H.ph==='q'?`${Object.keys(H.ans).length} av ${Object.keys(H.pl).length} har svarat`:''};
-function ppl(){const n=Object.keys(H.pl).length;$('#ppl').innerHTML=Object.entries(H.pl).map(([id,p])=>`<button data-ko="${id}" title="Ta bort ${esc(p.n)}">${p.e} ${esc(p.n)}</button>`).join('')||'<p class="soft">Ingen har anslutit än.</p>';$('#nn').textContent=n?`${n} med i spelet`:'Väntar på spelare';$('#go').disabled=!n||!act().length}
+function ppl(){const n=Object.keys(H.pl).length;$('#ppl').innerHTML=Object.entries(H.pl).map(([id,p])=>`<button data-ko="${id}" title="Ta bort ${esc(p.n)}">${p.e} ${esc(p.n)}</button>`).join('')||'<p class="soft">Ingen har anslutit än.</p>';$('#nn').textContent=n?`${n} med i spelet`:'Väntar på spelare';$('#go').disabled=!n||!act().length;$('#tt').disabled=!n}
 function hand(r,s){const h=$('#hand');if(!h)return;h.setAttribute('transform',`rotate(${-360*r} 50 50)`);$('#arc').setAttribute('stroke-dashoffset',(276.460*(1-r)).toFixed(1));$('#sec').textContent=Math.max(0,s)}
 const clock=()=>`<svg class="clock" viewBox="0 0 100 100" role="timer" aria-label="Tid kvar"><circle cx="50" cy="50" r="48" fill="#fff4e6"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#cf2f3c" stroke-width="7" stroke-dasharray="276.460" transform="rotate(-90 50 50) scale(1 -1) translate(0 -100)"/>${[...Array(12)].map((_,i)=>`<rect x="49" y="12" width="2" height="${i%3?4:8}" fill="#2c0a1e" transform="rotate(${i*30} 50 50)"/>`).join('')}<g id="hand"><path d="M48 50 50 17l2 33z" fill="#2c0a1e"/></g><circle cx="50" cy="50" r="17" fill="#2c0a1e"/><text id="sec" x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="#f3cf8e"></text></svg>`;
 const lead=k=>`<div class="lead">${rank().slice(0,k).map(([,p],i)=>`<div>${i+1}. ${p.e} ${esc(p.n)}<b>${p.p}</b><small>${p.d?'+'+p.d:''}</small></div>`).join('')}</div>`;
@@ -2602,20 +2615,20 @@ function draw(){const q=H.qs[H.i],P=H.ph;music({lobby:'lobby',q:'q',end:'end'}[P
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+H.room,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
 M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><div class="low"><div><p class="lead0">Vem minns året bäst? Skanna koden med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
-<div class="row"><button class="go" id="go">Starta spelet</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${act().length} frågor, ${cfg.dur} sekunder per fråga. Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
+<div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${act().length} frågor, ${cfg.dur} sekunder per fråga. Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
 ${ok?`<div class="qr">${sq}</div>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
-else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">Fråga ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
+else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
 else if(P==='q'||P==='rev'){const r=P==='rev',cnt=[0,1,2,3].map(k=>Object.values(H.ans).filter(a=>a.a===k).length);
 const an=`<div class="ans">${q.a.map((a,k)=>`<div class="an a${k} ${r?(k===q.c?'yes':'no'):''}">${ICON[k]}<span>${esc(a)}</span>${r?`<b>${cnt[k]}</b>`:''}</div>`).join('')}</div>`;
-M.innerHTML=`<div class="top"><div class="grow"><p class="soft">Fråga ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p>${komm(H.kom)}</div>${lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Visa vinnaren'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
+M.innerHTML=`<div class="top"><div class="grow"><p class="soft">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p>${komm(H.kom)}</div>${lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Visa vinnaren'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
 else{const R=rank(),b=(k,c)=>R[k]?`<div class="${c}"><i>${R[k][1].e}</i>${esc(R[k][1].n)}<br><b>${R[k][1].p}</b></div>`:'<span></span>';
-M.innerHTML=`<h1 style="text-align:center">${R[0]?esc(R[0][1].n)+' vinner!':'Slut!'}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${R.length>3?`<div class="lead" style="max-width:900px;width:100%;margin:auto">${R.slice(3).map(([,p],i)=>`<div>${i+4}. ${p.e} ${esc(p.n)}<b>${p.p}</b></div>`).join('')}</div>`:''}<div class="row" style="justify-content:center"><button class="go" id="ag">Spela igen</button></div>`}}
+M.innerHTML=`<h1 style="text-align:center">${R[0]?esc(R[0][1].n)+(H.test?' vinner testspelet!':' vinner!'):'Slut!'}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${R.length>3?`<div class="lead" style="max-width:900px;width:100%;margin:auto">${R.slice(3).map(([,p],i)=>`<div>${i+4}. ${p.e} ${esc(p.n)}<b>${p.p}</b></div>`).join('')}</div>`:''}<div class="row" style="justify-content:center"><button class="go" id="ag">${H.test?'Till startsidan':'Spela igen'}</button></div>`}}
 const lobby=()=>{stop();H.ph='lobby';H.g=Date.now();H.ans={};for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=0;save();draw();pub()};
 let arm=0;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wakeAudio();const k=b.dataset.ko;
 if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
-({go:start,rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
+({go:()=>start(),tt:()=>start(true),rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
 addEventListener('keydown',e=>{if($('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
@@ -2651,7 +2664,7 @@ const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
 if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Prata med den som styr spelet.</p>');
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2>`);
 else if(ph==='lobby')mid(`${hi}<h2 style="font-size:36px">Du är med, ${esc(me.n)}!</h2><p style="color:var(--gold);font-weight:600">${FIG[me.e]||''}</p><p>${S.pl.length} ${S.pl.length===1?'spelare':'spelare'} hittills. Spelet startar snart.</p><button id="ch">Byt namn</button>`);
-else if(ph==='get')mid(`<p>Fråga ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
+else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
 else if(ph==='q'){if(pick?.k===qk)mid(`${hi}<h2 style="font-size:36px">Svaret är inne</h2><p>Du valde ${esc(S.a[pick.a])}.</p>`);
 else if(out)mid('<h2 style="font-size:40px">Tiden är ute</h2>');
 else M.innerHTML=`<div class="ph"><div class="bar"><i></i></div><h2 class="q">${esc(S.q)}</h2><div class="ans">${S.a.map((a,i)=>`<button class="an a${i}" data-a="${i}">${ICON[i]}<span>${esc(a)}</span></button>`).join('')}</div></div>`}
