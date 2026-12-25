@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.8.0
+  Version:    1.9.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.9.0  2026-12-25  De rumsrena figurerna utbytta mot vågade.
   1.8.0  2026-12-25  Fem spännande frågespår med var sin slutspurt, i blandad ordning.
   1.7.1  2026-12-25  Rättat: en borttagen spelare kan gå med igen.
   1.7.0  2026-12-25  Testspel med tio egna frågor, så att de riktiga inte avslöjas.
@@ -2487,10 +2488,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// Figurer: de 12 första är rumsrena och slumpas fram som förval.
-const FIG={'🎉':'Partyprissen','🥂':'Skålmästaren','🎆':'Smällkaramellen','🦊':'Räven raskar','🐸':'Kyss mig så får du se','🦄':'Enhörningen','🐻':'Mysbjörnen','🐧':'Frackfest','🦁':'Partylejonet','🐙':'Åtta armar, noll koll','🍕':'Nattpizzan','🤠':'Cowboyen',
-'🍆':'Auberginen','🍑':'Persikan','🍌':'Bananen','🌭':'Varmkorven','🍒':'Körsbären','🥒':'Slanggurkan','💦':'Blöt fest','👅':'Slicka i dig','💋':'Tolvslagskyssen','😈':'Djävulen på axeln','🥵':'Het på gröten','🔞':'Barnförbjuden',
-'🩲':'Kalsongfesten','👙':'Badar bubbel','👠':'Klackarna i taket','🍾':'Skjuter korken','🍺':'Bara en till','🥴':'Hel och halvfull','🤮':'Klockan tre','🚽':'Kramar porslin','💩':'Skitkul','🖕':'Dålig förlorare','🐓':'Tuppen','🤡':'Pajasen'};
+// Figurer: alla är vågade, förvalet slumpas bland samtliga.
+const FIG={'🤠':'Rider barbacka','🐍':'Byxormen','🌮':'Fisktacon','🥖':'Hårda baguetten','🍩':'Hålet i mitten','🥜':'Nötterna','🍈':'Melonerna','🦪':'Ostronet','🐇':'Kaninen som inte kan sluta','🐈':'Vill bli struken','🧦':'Ensamma strumpan','⛓️':'Femtio nyanser',
+'🍆':'Auberginen','🍑':'Rumpnissen','🍌':'Skala mig','🌭':'Korv med bröd','🍒':'Fasta körsbär','🥒':'Slanggurkan i lådan','💦':'Blöt fest','👅':'Slicka i dig','💋':'Tolvslagskyssen','😈':'Djävulen på axeln','🥵':'Het på gröten','🔞':'Barnförbjuden',
+'🩲':'Kalsongfesten','👙':'Badar bubbel','👠':'Klackarna i taket','🍾':'Skjuter korken','🍺':'Skum i mungipan','🥴':'Hel och halvfull','🤮':'Klockan tre','🚽':'Kramar porslin','💩':'Skitkul','🖕':'Dålig förlorare','🐓':'Upp med tuppen','🤡':'Clownen i sovrummet'};
 const EMO=Object.keys(FIG);
 const FOTO='<img class="foto" src="lundby.jpg" alt="Huset i Lundby en vinterkväll med tänd julgran" onerror="this.remove()">';
 const ICON=[ // raket, glas, stjärna, klocka
@@ -2646,7 +2647,7 @@ loadMusic();connect();save();if(H.ph==='get')ready();else draw();setInterval(pub
 
 // ================= SPELARE =================
 function player(room){
-const base='nyar2026/'+room+'/',me=store.get('ny26me_'+room)||{id:rnd(10),n:'',e:EMO[Math.random()*12|0]};store.set('ny26me_'+room,me);
+const base='nyar2026/'+room+'/',me=store.get('ny26me_'+room)||{id:rnd(10),n:'',e:''};if(!FIG[me.e])me.e=EMO[Math.random()*EMO.length|0];store.set('ny26me_'+room,me);
 let S=null,at=0,key='',qk='',end=0,qt=0,pick=null,sentAt=0,joined=!!me.n;
 const L=link(base+'s',(t,d)=>{if(!(d.s>(S?.s||0))||!Array.isArray(d.pl))return;S=d;at=Date.now();
 if(d.ph==='q'){const k=d.g+'/'+d.i,n=performance.now();if(k!==qk){qk=k;qt=n-(d.dur*1000-d.left);end=n+d.left;pick=null;navigator.vibrate?.(60)}else end=Math.min(end,n+d.left)}
