@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.13.0
+  Version:    1.14.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.14.0 2026-12-25  Efter sista frågan visas vilka tre som är på pallen, utan ordning. Tvåan och vinnaren avslöjas samtidigt.
   1.13.0 2026-12-25  Placeringarna är hemliga de tre sista frågorna, bara ledtrådar visas. Plats fyra och nedåt visas först efter vinnaren.
   1.12.0 2026-12-25  Fem fiktiva spelare i testspelet.
   1.11.0 2026-12-25  Pilar och tidigare placering i topplistan. Prispallen avslöjas i ordningen trea, tvåa, vinnare.
@@ -106,6 +107,7 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 .pod div.q0{background:#451029aa;color:var(--soft)}.pod .new{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}
 .rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));max-width:1100px;width:100%;margin:0 auto}
 .hem{border:2px dashed var(--gold);border-radius:16px;padding:18px 20px;display:grid;gap:10px;text-align:center}.hem h2{font-size:clamp(24px,2.2vw,38px);color:var(--gold)}.hem p{font-size:clamp(18px,1.7vw,27px);line-height:1.3}
+.fin{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.fin span{background:#fff4e6;color:#2c0a1e;border-radius:99px;padding:6px 18px;font-weight:600;font-size:clamp(18px,1.8vw,28px)}
 [hidden]{display:none!important}
 @media(max-width:760px){.lob,.two{grid-template-columns:minmax(0,1fr)}.lob{align-content:start}.qr{max-width:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -2511,7 +2513,8 @@ const ICON=[ // raket, glas, stjärna, klocka
 '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.200 4v7l5 3 1.200-2-3.800-2.300V6z"/>'
 ].map(p=>`<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">${p}</svg>`);
 const move=(now,was)=>was&&was!==now?`<em class="${was>now?'up':'dn'}" title="Tidigare plats ${Number(was)}">${was>now?'▲':'▼'} (${Number(was)})</em>`:'';
-const hem=(h,last)=>`<section class="hem"><h2>${last?'Allt är avgjort':'Placeringarna är hemliga'}</h2>${(Array.isArray(h)?h:[]).slice(0,2).map(t=>`<p>${esc(String(t).slice(0,120))}</p>`).join('')}</section>`;
+const chips=f=>Array.isArray(f)&&f.length?`<div class="fin">${f.slice(0,3).map(x=>`<span>${esc(x[1])} ${esc(x[2])}</span>`).join('')}</div>`:'';
+const hem=(h,last,fin)=>`<section class="hem"><h2>${last?'Allt är avgjort':'Placeringarna är hemliga'}</h2>${last&&fin?.length?`<p>De här tre är på prispallen:</p>${chips(fin)}<p>Men i vilken ordning?</p>`:''}${(Array.isArray(h)?h:[]).slice(0,2).map(t=>`<p>${esc(String(t).slice(0,120))}</p>`).join('')}</section>`;
 const komm=a=>Array.isArray(a)&&a.length?`<section class="kom"><h2>Från domarbordet</h2>${a.slice(0,3).map(([e,t])=>`<p><span>${esc(e)}</span>${esc(String(t).slice(0,160))}</p>`).join('')}</section>`:'';
 // ---------- Fyrverkeri ----------
 const cv=$('#fx'),cx=cv.getContext('2d');let ps=[],fxOn=0;
@@ -2604,11 +2607,12 @@ if(n>3&&P[2]-P[3]<=400)B.push('Det är jämnt om sista platsen på prispallen.')
 const up=Math.max(...R.map(([,p])=>(p.r||0)?p.r-place(p):0));if(up>1)B.push(`Någon klättrade ${up} placeringar på den här frågan.`);
 if(!B.length)B.push(rem?one(['Domarbordet vet mer, men säger inget.','Håll i glasen, det är långt ifrån över.']):'Dags att putsa pokalen.');A.push(one(B))}
 return A}
+const finals=k=>{const R=rank();return R.length>2?R.slice(0,k).map(([id,p])=>[id,p.e,p.n]).sort((a,b)=>a[2].localeCompare(b[2],'sv')):[]};
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
 let L;const connect=()=>{L=link(base()+'p/+',(t,d)=>hear(t.split('/')[3],d))};
-function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh};
+function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh,...(H.ph==='pod'?{fin:finals(3)}:{})};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
-if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],hint:H.hint,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
+if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],hint:H.hint,fin:H.i+1>=H.qs.length?finals(3):null,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
 L.send(base()+'s',d)}
 const save=()=>{H.at=Date.now();store.set('ny26host',H)};
 const noBots=()=>{for(const k in H.pl)if(H.pl[k].bot)delete H.pl[k]};
@@ -2651,7 +2655,8 @@ H.kom=judge(q,pre,lead0);H.hint=secret()?hints(lead0):null;
 save();draw();pub();if(!sting('fanfar'))[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
 function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;finale()}}}
 function finale(){stop();H.sh=Math.min(rank().length,3);if(!H.sh){end();return}H.ph='pod';save();draw();pub();later(drum,2400)}
-function drum(){const i=H.sh-1,h=$('#ph');if(h)h.textContent=['Och vinnaren är …','På andra plats …','På tredje plats …'][i];sting(i?'virvel':'storvirvel');later(()=>{if(!i){end();return}H.sh=i;save();draw();pub();party(3);later(drum,2800)},i?3200:4800)}
+function drum(){const tre=H.sh===3,h=$('#ph');if(h)h.textContent=tre?'På tredje plats …':'Och vinnaren är …';sting(tre?'virvel':'storvirvel');
+later(()=>{if(!tre){end();return}H.sh=2;save();draw();pub();party(3);later(drum,3600)},tre?3200:4800)}
 function end(){stop();H.ph='end';H.sh=0;save();draw();pub();party(16);if(!tuned())[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}
 const count=()=>{const c=$('#cnt');if(c)c.textContent=H.ph==='q'?`${Object.keys(H.ans).length} av ${Object.keys(H.pl).length} har svarat`:''};
 function ppl(){const n=Object.keys(H.pl).length;$('#ppl').innerHTML=Object.entries(H.pl).map(([id,p])=>`<button data-ko="${id}" title="Ta bort ${esc(p.n)}">${p.e} ${esc(p.n)}</button>`).join('')||'<p class="soft">Ingen har anslutit än.</p>';$('#nn').textContent=n?`${n} med i spelet`:'Väntar på spelare';$('#go').disabled=!n||!act().length;}
@@ -2669,10 +2674,10 @@ M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
 else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
 else if(P==='q'||P==='rev'){const r=P==='rev',cnt=[0,1,2,3].map(k=>Object.values(H.ans).filter(a=>a.a===k).length);
 const an=`<div class="ans">${q.a.map((a,k)=>`<div class="an a${k} ${r?(k===q.c?'yes':'no'):''}">${ICON[k]}<span>${esc(a)}</span>${r?`<b>${cnt[k]}</b>`:''}</div>`).join('')}</div>`;
-M.innerHTML=`<div class="top"><div class="grow"><p class="soft">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p>${komm(H.kom)}</div>${H.hint?hem(H.hint,H.i+1>=H.qs.length):lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Till prisutdelningen'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
+M.innerHTML=`<div class="top"><div class="grow"><p class="soft">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p>${komm(H.kom)}</div>${H.hint?hem(H.hint,H.i+1>=H.qs.length,finals(3)):lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Till prisutdelningen'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
 else{const R=rank(),pod=P==='pod',sh=pod?H.sh:0,T=R.filter(x=>x[1].p===R[0][1].p).map(x=>x[1].n);
 const b=(k,c)=>!R[k]?'<span></span>':k<sh?`<div class="${c} q0"><i>?</i>Plats ${k+1}</div>`:`<div class="${c} ${k===sh?'new':''}"><i>${R[k][1].e}</i>${esc(R[k][1].n)}<br><b>${R[k][1].p}</b><br><span style="font-size:.75em">Plats ${place(R[k][1])}</span></div>`;
-M.innerHTML=`<h1 style="text-align:center" id="ph">${pod?(sh===Math.min(R.length,3)?'Dags för prisutdelning!':'Grattis, '+esc(R[sh][1].n)+'!'):R[0]?esc(T.length>3?T.length+' personer':T.join(' och '))+(H.test?' vinner testspelet!':' vinner!'):'Slut!'}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${R.length>3&&!pod?`<div class="lead rest">${R.slice(3).map(([,p])=>`<div>${place(p)}. ${p.e} ${esc(p.n)}<b>${p.p}</b></div>`).join('')}</div>`:''}<div class="row" style="justify-content:center">${pod?'<button id="hp">Hoppa över</button>':`<button class="go" id="ag">${H.test?'Till startsidan':'Spela igen'}</button>`}</div>`}}
+M.innerHTML=`<h1 style="text-align:center" id="ph">${pod?(sh===Math.min(R.length,3)?'Dags för prisutdelning!':'Grattis, '+esc(R[sh][1].n)+'!'):R[0]?esc(T.length>3?T.length+' personer':T.join(' och '))+(H.test?' vinner testspelet!':' vinner!'):'Slut!'}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${pod&&R.length>2?`<div style="display:grid;gap:12px;text-align:center"><p class="fact">${sh===3?'De här tre är på pallen, men i vilken ordning?':'Kvar är två. En av dem har vunnit.'}</p>${chips(finals(sh))}</div>`:''}${R.length>3&&!pod?`<div class="lead rest">${R.slice(3).map(([,p])=>`<div>${place(p)}. ${p.e} ${esc(p.n)}<b>${p.p}</b></div>`).join('')}</div>`:''}<div class="row" style="justify-content:center">${pod?'<button id="hp">Hoppa över</button>':`<button class="go" id="ag">${H.test?'Till startsidan':'Spela igen'}</button>`}</div>`}}
 const lobby=()=>{stop();noBots();H.ph='lobby';H.g=Date.now();H.ans={};for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=p.r=0;save();draw();pub()};
 let arm=0;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wakeAudio();const k=b.dataset.ko;
@@ -2720,8 +2725,8 @@ else if(ph==='q'){if(pick?.k===qk)mid(`${hi}<h2 style="font-size:36px">Svaret ä
 else if(out)mid('<h2 style="font-size:40px">Tiden är ute</h2>');
 else M.innerHTML=`<div class="ph"><div class="bar"><i></i></div><h2 class="q">${esc(S.q)}</h2><div class="ans">${S.a.map((a,i)=>`<button class="an a${i}" data-a="${i}">${ICON[i]}<span>${esc(a)}</span></button>`).join('')}</div></div>`}
 else if(ph==='rev'){const a=S.mine?.[me.id],ok=a===S.c;if(ok){party(2);navigator.vibrate?.([50,50,90])}
-M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!':a==null?'Inget svar':'Fel'}</h2><p>${ok?`+${my[4]} poäng${my[5]>1?`, ${my[5]} rätt i rad`:''}`:`Rätt svar: ${esc(S.a[S.c])}`}</p></div>${komm(S.kom)}<p>${esc(S.f||'')}</p>${!S.hint?`<p style="font-size:22px;font-weight:600">Plats ${pos(my)} av ${S.pl.length}${my[6]&&my[6]!==pos(my)?` (tidigare ${Number(my[6])})`:''}, ${my[3]} poäng</p>${list(ix,5)}`:hem(S.hint,S.i+1>=S.n)}</div>`}
-else if(ph==='pod'){if(ix<S.sh||ix>2)mid(`${hi}<h2 style="font-size:34px">Når du prispallen?</h2><p>Titta på värdskärmen, svaret kommer strax.</p>`);else{party(4);mid(`${hi}<h2 style="font-size:40px">Plats ${pos(my)}</h2><p>${my[3]} poäng. Grattis!</p>`)}}
+M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!':a==null?'Inget svar':'Fel'}</h2><p>${ok?`+${my[4]} poäng${my[5]>1?`, ${my[5]} rätt i rad`:''}`:`Rätt svar: ${esc(S.a[S.c])}`}</p></div>${komm(S.kom)}<p>${esc(S.f||'')}</p>${!S.hint?`<p style="font-size:22px;font-weight:600">Plats ${pos(my)} av ${S.pl.length}${my[6]&&my[6]!==pos(my)?` (tidigare ${Number(my[6])})`:''}, ${my[3]} poäng</p>${list(ix,5)}`:hem(S.hint,S.i+1>=S.n,S.fin)}</div>`}
+else if(ph==='pod'){if(ix>2)mid(`${hi}<h2 style="font-size:34px">Ingen prispall den här gången</h2><p>Din placering visas när vinnaren är utsedd.</p>`);else if(ix<S.sh)mid(`${hi}<h2 style="font-size:34px">${S.sh<3&&S.pl.length>2?'Etta eller tvåa?':'Du är på prispallen!'}</h2><p>Titta på värdskärmen, svaret kommer strax.</p>`);else{party(4);mid(`${hi}<h2 style="font-size:40px">Plats ${pos(my)}</h2><p>${my[3]} poäng. Grattis!</p>`)}}
 else if(ph==='end'){if(ix<3)party(10);M.innerHTML=`${FOTO}<div class="ph join"><h1 style="font-size:46px">${pos(my)===1?'Du vann!':`Plats ${pos(my)}`}</h1><p>${my[3]} poäng. Gott nytt år, ${esc(me.n)}!</p>${list(ix,60)}</div>`}}
 const list=(ix,n)=>`<div class="lead">${S.pl.map((p,i)=>i<n||i===ix?`<div class="${i===ix?'me':''}">${pos(p)}. ${EMO.includes(p[2])?p[2]:''} ${esc(p[1])} ${S.ph==='rev'?move(pos(p),p[6]):''}<b>${Number(p[3])||0}</b></div>`:'').join('')}</div>`;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ch'){joined=false;draw()}
