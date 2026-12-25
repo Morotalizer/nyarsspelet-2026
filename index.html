@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.5.0
+  Version:    1.6.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.6.0  2026-12-25  Domarbordet: skämtsamma kommentarer om spelarna mellan frågorna, på alla skärmar.
   1.5.0  2026-12-25  36 figurer med smeknamn, varav många lite barnförbjudna. Bättre balans i musiken.
   1.4.0  2026-12-25  Ny musik: country med tågrytm, twanggitarr och munspel.
   1.3.1  2026-12-25  Fotot visas även på deltagarnas vänte-, svars- och resultatsidor.
@@ -89,6 +90,9 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 @media(max-width:760px){.mid.join{align-content:start;padding-top:42svh}}
 @media(min-width:761px){.mid.join{margin:auto;min-width:420px}}
 .stick{position:sticky;bottom:12px;box-shadow:0 6px 24px #2c0a1e}
+.kom{background:#fff4e6;color:#2c0a1e;border-radius:16px;padding:12px 18px 14px;display:grid;gap:8px}.kom h2{font-size:clamp(20px,1.7vw,28px);color:#8c1c3f}
+.kom p{display:flex;gap:12px;align-items:flex-start;font-size:clamp(17px,1.6vw,25px);line-height:1.25;overflow-wrap:anywhere}.kom span{font-size:1.25em;line-height:1;flex:none}
+@media(min-width:761px){.two .an{min-height:clamp(60px,7vw,110px);padding:12px 18px}}
 [hidden]{display:none!important}
 @media(max-width:760px){.lob,.two{grid-template-columns:minmax(0,1fr)}.lob{align-content:start}.qr{max-width:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -2446,6 +2450,21 @@ const QUESTIONS=[
 ["Vilket parti gick in i regeringen med M, KD och L efter valet?","Centerpartiet","Socialdemokraterna","Miljöpartiet","Sverigedemokraterna","Regeringen tillträdde den 4 december, 82 dagar efter valet."],
 ["Vilken månad släpptes spelet GTA 6?","November","Maj","Augusti","December","Den 19 november fick vi återvända till Vice City."]
 ];
+// ---------- Domarbordet: {n} = namn, {x} = antal i rad, {s} = sekunder ----------
+const JOKE={
+snabb:['{n} svarade på {s} sekunder. Någon har druckit kaffe.','{n} var klar på {s} sekunder. Så snabbt brukar det bara gå när snapsen kommer in.','{s} sekunder! {n} har snabbare tumme än en tonåring.','{n} drog snabbast i hela Lundby. {s} sekunder.','{n} på {s} sekunder. Vi hoppas att det inte gäller allt i livet.','{n} hann svara innan resten hittat glasögonen.','{n} tryckte på {s} sekunder. Dopningskontroll väntar i köket.'],
+seg:['{n} hade rätt till slut. Posten hade hunnit före.','{n} tog god tid på sig, precis som på toaletten.','{n} svarade rätt i sista stund. Långsam men skön.','{n} funderade i {s} sekunder. Vi hann fylla på glasen.','{n} kom i mål lagom till nästa nyår.','Rätt av {n}, i samma tempo som SJ en snöig måndag.','{n} låter sig inte stressas. Det uppskattas i vissa sammanhang.'],
+felsnabb:['{n} svarade fel på {s} sekunder. Självförtroendet är det inget fel på.','Snabbt och fel, {n}. Som en första dejt.','{n} sköt först och läste frågan sen.','{n} hade bråttom att ha fel. Imponerande.','{n}: noll tvekan, noll poäng.'],
+fel:['{n} gissade med hjärtat. Hjärtat hade fel.','{n} var så säker. Så fel, men så säker.','{n} har tydligen legat i ide hela 2026.','{n} skyller på wifi.','Någon borde ta glaset från {n}. Eller ge {n} ett till.','{n} svarade fel, men såg bra ut när det hände.','{n} missade. Var var du i år egentligen?'],
+felrad:['{n} har fel igen, nu {x} gånger i rad. Det kräver faktiskt talang.','{x} fel i rad för {n}. En slant hade klarat sig bättre.','{n}: {x} raka fel. Testa att svara det du inte tror på.','{x} fel i följd! {n} siktar på disken i natt.','{n} har nu {x} fel i rad. Vi har ringt en vän åt dig. Ingen svarade.','{x} i rad åt skogen. {n}, blunda nästa gång.'],
+rattrad:['{n} har {x} rätt i rad. Kolla under bordet efter en telefon.','{x} raka för {n}. Outhärdligt redan före tolvslaget.','{n} brinner! {x} rätt i följd. Hämta brandfilten.','{x} rätt i rad. {n} har inget liv men mycket allmänbildning.','{n}: {x} i rad. Någon borde börja fylla på det glaset.','{x} raka! {n} blir odräglig vid frukosten.'],
+brutet:['Där sprack det för {n} efter {x} rätt i rad. Ingen jublade. Jo, alla.','{n} föll från tronen efter {x} raka. Det hördes ända till ladugården.','{x} rätt i rad, sedan pang i diket. Välkommen till oss vanliga, {n}.'],
+antligen:['ÄNTLIGEN! {n} fick rätt efter {x} missar. Skål!','{n} har vaknat! {x} fel och sedan en fullträff.','Även en blind höna, {n}. Grattis efter {x} missar.'],
+tyst:['{n} svarade inte alls. Någon kan väl känna på pulsen?','{n} är troligen på toaletten.','{n} lade ner sin röst. Och telefonen. Och kanske sig själv.','Inget svar från {n}. Vi antar att det var något viktigt, som chips.'],
+ensam:['Bara {n} hade rätt. Ni andra får skämmas lite.','{n} var ensam om rätt svar. Njut, det händer inte igen.','En enda hade koll: {n}. Resten har förstört kvällen.'],
+ledare:['Ny ledare: {n}. Håll i hatten, det blåser på toppen.','{n} tar över ledningen. Avundsjukan syns ända härifrån.','{n} går upp i topp. Nu är alla andra ute efter dig.'],
+allafel:['Alla hade fel. Ska vi byta till memory?','Noll rätt i hela huset. Granen hade gjort bättre ifrån sig.','Ingen kunde den. Vi låtsas att frågan var dålig.'],
+allaratt:['Alla rätt! Antingen är ni smarta eller så fuskar hela bordet.','Full pott för alla. Misstänkt nyktert.','Alla kunde den. Nästa blir svårare, det lovar vi.']};
 const BROKERS=(new URLSearchParams(location.search).get('mq')||'wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt').split(',');
 const $=s=>document.querySelector(s),M=$('#m'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -2464,6 +2483,7 @@ const ICON=[ // raket, glas, stjärna, klocka
 '<path d="M12 1l3 7.500 8 .5-6.200 5 2.200 8-7-4.500L5 22l2.200-8L1 9l8-.5z"/>',
 '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.200 4v7l5 3 1.200-2-3.800-2.300V6z"/>'
 ].map(p=>`<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">${p}</svg>`);
+const komm=a=>Array.isArray(a)&&a.length?`<section class="kom"><h2>Från domarbordet</h2>${a.slice(0,3).map(([e,t])=>`<p><span>${esc(e)}</span>${esc(String(t).slice(0,160))}</p>`).join('')}</section>`:'';
 // ---------- Fyrverkeri ----------
 const cv=$('#fx'),cx=cv.getContext('2d');let ps=[],fxOn=0;
 const size=()=>{cv.width=innerWidth;cv.height=innerHeight};size();addEventListener('resize',size);
@@ -2535,7 +2555,7 @@ const later=(f,ms)=>tm.push(setTimeout(f,ms));
 let L;const connect=()=>{L=link(base()+'p/+',(t,d)=>hear(t.split('/')[3],d))};
 function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k])};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
-if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
+if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
 L.send(base()+'s',d)}
 const save=()=>{H.at=Date.now();store.set('ny26host',H)};
 function hear(id,d){if(!/^[a-z0-9]{10}$/.test(id)||H.ko.includes(id))return;
@@ -2548,12 +2568,27 @@ const el=performance.now()-t0,t=Math.min(el,Math.max(0,Number(d.t)||0,el-4000));
 H.ans[id]={a:d.a,t:Math.min(t,H.dur*1000)};tone(520,0,.06,.04);count();pub();
 const on=Object.keys(H.pl).filter(k=>Date.now()-(seen[k]||0)<15000);if(on.every(k=>H.ans[k]))later(()=>H.ph==='q'&&reveal(),700)}}
 function start(){wakeAudio();awake();let qs=act();if(cfg.shuf)qs=mix(qs);H.g=Date.now();H.dur=cfg.dur;H.i=0;H.ans={};
-H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=0;ready()}
+H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=0;ready()}
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
 function ask(){stop();H.ph='q';H.ans={};t0=performance.now();save();draw();pub();tone(880,0,.3);let last=-1;
 tick=setInterval(()=>{const l=H.dur*1000-(performance.now()-t0);MU.left=l/1000;hand(Math.max(0,l)/(H.dur*1000),Math.ceil(l/1000));const s=Math.ceil(l/1000);if(s<=5&&s>0&&s!==last){last=s;if(!MU.src)tone(700+(5-s)*90,0,.12,.16)}if(s<=0&&last!==0){last=0;music('');if(!sting('slut')){tone(110,0,.8,.3);tone(104,0,.8,.2)}}if(l<-900)reveal()},100)}
-function reveal(){stop();const q=H.qs[H.i];H.ph='rev';for(const[id,p]of Object.entries(H.pl)){const a=H.ans[id];if(a&&a.a===q.c){p.k++;p.d=Math.round(1000*(1-a.t/(H.dur*2000)))+Math.min(p.k-1,5)*50;p.p+=p.d}else{p.k=0;p.d=0}}
+const bags={};
+function say1(t,v={}){if(!bags[t]?.length)bags[t]=mix(JOKE[t]);return bags[t].pop().replace(/\{(\w)\}/g,(_,k)=>v[k]??'')}
+function judge(q,pre,lead0){const all=Object.entries(H.pl),A=[],T=H.dur*1000,sec=t=>(t/1000).toFixed(1).replace('.',',');
+const add=(w,t,id,x)=>A.push({w:w+Math.random(),t,id,x});
+const inn=all.filter(([k])=>H.ans[k]),ok=inn.filter(([k])=>H.ans[k].a===q.c).sort((a,b)=>H.ans[a[0]].t-H.ans[b[0]].t),no=inn.filter(([k])=>H.ans[k].a!==q.c);
+if(all.length>1&&inn.length&&!ok.length)add(9,'allafel');if(all.length>2&&ok.length===all.length)add(6,'allaratt');
+if(all.length>2&&ok.length===1)add(7,'ensam',ok[0][0]);
+if(ok.length&&(ok.length>1||H.ans[ok[0][0]].t<T*.4))add(5,'snabb',ok[0][0]);
+const l=ok[ok.length-1];if(l&&H.ans[l[0]].t>T*.55)add(5,'seg',l[0]);
+for(const[id,p]of ok){if(p.k>=3)add(4.5+Math.min(p.k,8)*.3,'rattrad',id,p.k);if(pre[id].w>=2)add(6,'antligen',id,pre[id].w)}
+for(const[id]of no){const w=H.pl[id].w;if(pre[id].k>=3)add(6.5,'brutet',id,pre[id].k);if(w>=2)add(4.5+Math.min(w,8)*.3,'felrad',id,w);add(H.ans[id].t<T*.2?4:2.5,H.ans[id].t<T*.2?'felsnabb':'fel',id)}
+for(const[id]of all)if(!H.ans[id])add(3,'tyst',id);
+const top=rank()[0];if(H.i&&top&&all.length>1&&top[1].p>0&&top[0]!==lead0)add(6,'ledare',top[0]);
+const seen=new Set,typ=new Set,o=[];for(const c of A.sort((a,b)=>b.w-a.w)){if(o.length>2||(c.id&&seen.has(c.id))||typ.has(c.t))continue;seen.add(c.id);typ.add(c.t);const p=H.pl[c.id];o.push([p?p.e:'📣',say1(c.t,{n:p?.n,x:c.x,s:c.id&&H.ans[c.id]?sec(H.ans[c.id].t):''})])}return o}
+function reveal(){stop();const q=H.qs[H.i],lead0=rank()[0]?.[0],pre=Object.fromEntries(Object.entries(H.pl).map(([k,p])=>[k,{k:p.k,w:p.w||0}]));H.ph='rev';for(const[id,p]of Object.entries(H.pl)){const a=H.ans[id];if(a&&a.a===q.c){p.k++;p.d=Math.round(1000*(1-a.t/(H.dur*2000)))+Math.min(p.k-1,5)*50;p.p+=p.d;p.w=0}else{p.k=0;p.d=0;p.w=a?(p.w||0)+1:p.w||0}}
+H.kom=judge(q,pre,lead0);
 save();draw();pub();if(!sting('fanfar'))[523,659,784].forEach((f,i)=>tone(f,i*.12,.3));party(3)}
 function next(){if(H.ph==='rev'){if(++H.i<H.qs.length)ready();else{H.i--;H.ph='end';save();draw();pub();party(16);if(!tuned())[523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.5))}}}
 const count=()=>{const c=$('#cnt');if(c)c.textContent=H.ph==='q'?`${Object.keys(H.ans).length} av ${Object.keys(H.pl).length} har svarat`:''};
@@ -2572,10 +2607,10 @@ M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
 else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">Fråga ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
 else if(P==='q'||P==='rev'){const r=P==='rev',cnt=[0,1,2,3].map(k=>Object.values(H.ans).filter(a=>a.a===k).length);
 const an=`<div class="ans">${q.a.map((a,k)=>`<div class="an a${k} ${r?(k===q.c?'yes':'no'):''}">${ICON[k]}<span>${esc(a)}</span>${r?`<b>${cnt[k]}</b>`:''}</div>`).join('')}</div>`;
-M.innerHTML=`<div class="top"><div class="grow"><p class="soft">Fråga ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p></div>${lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Visa vinnaren'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
+M.innerHTML=`<div class="top"><div class="grow"><p class="soft">Fråga ${H.i+1} av ${H.qs.length}</p><h2 class="q">${esc(q.q)}</h2></div>${r?'':clock()}</div>`+(r?`<div class="two"><div style="display:grid;gap:18px">${an}<p class="fact">${esc(q.f)}</p>${komm(H.kom)}</div>${lead(5)}</div>`:`<div style="margin-block:auto">${an}</div>`)+ctl(r?(H.i+1<H.qs.length?'Nästa fråga':'Visa vinnaren'):'Visa svaret',r?'nx':'rv');count();if(!r)hand(1,H.dur)}
 else{const R=rank(),b=(k,c)=>R[k]?`<div class="${c}"><i>${R[k][1].e}</i>${esc(R[k][1].n)}<br><b>${R[k][1].p}</b></div>`:'<span></span>';
 M.innerHTML=`<h1 style="text-align:center">${R[0]?esc(R[0][1].n)+' vinner!':'Slut!'}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${R.length>3?`<div class="lead" style="max-width:900px;width:100%;margin:auto">${R.slice(3).map(([,p],i)=>`<div>${i+4}. ${p.e} ${esc(p.n)}<b>${p.p}</b></div>`).join('')}</div>`:''}<div class="row" style="justify-content:center"><button class="go" id="ag">Spela igen</button></div>`}}
-const lobby=()=>{stop();H.ph='lobby';H.g=Date.now();H.ans={};for(const p of Object.values(H.pl))p.p=p.d=p.k=0;save();draw();pub()};
+const lobby=()=>{stop();H.ph='lobby';H.g=Date.now();H.ans={};for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=0;save();draw();pub()};
 let arm=0;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wakeAudio();const k=b.dataset.ko;
 if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
@@ -2620,7 +2655,7 @@ else if(ph==='q'){if(pick?.k===qk)mid(`${hi}<h2 style="font-size:36px">Svaret ä
 else if(out)mid('<h2 style="font-size:40px">Tiden är ute</h2>');
 else M.innerHTML=`<div class="ph"><div class="bar"><i></i></div><h2 class="q">${esc(S.q)}</h2><div class="ans">${S.a.map((a,i)=>`<button class="an a${i}" data-a="${i}">${ICON[i]}<span>${esc(a)}</span></button>`).join('')}</div></div>`}
 else if(ph==='rev'){const a=S.mine?.[me.id],ok=a===S.c;if(ok){party(2);navigator.vibrate?.([50,50,90])}
-M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!':a==null?'Inget svar':'Fel'}</h2><p>${ok?`+${my[4]} poäng${my[5]>1?`, ${my[5]} rätt i rad`:''}`:`Rätt svar: ${esc(S.a[S.c])}`}</p></div><p>${esc(S.f||'')}</p><p style="font-size:22px;font-weight:600">Plats ${ix+1} av ${S.pl.length}, ${my[3]} poäng</p>${list(ix,5)}</div>`}
+M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!':a==null?'Inget svar':'Fel'}</h2><p>${ok?`+${my[4]} poäng${my[5]>1?`, ${my[5]} rätt i rad`:''}`:`Rätt svar: ${esc(S.a[S.c])}`}</p></div>${komm(S.kom)}<p>${esc(S.f||'')}</p><p style="font-size:22px;font-weight:600">Plats ${ix+1} av ${S.pl.length}, ${my[3]} poäng</p>${list(ix,5)}</div>`}
 else if(ph==='end'){if(ix<3)party(10);M.innerHTML=`${FOTO}<div class="ph join"><h1 style="font-size:46px">${ix===0?'Du vann!':`Plats ${ix+1}`}</h1><p>${my[3]} poäng. Gott nytt år, ${esc(me.n)}!</p>${list(ix,60)}</div>`}}
 const list=(ix,n)=>`<div class="lead">${S.pl.map((p,i)=>i<n||i===ix?`<div class="${i===ix?'me':''}">${i+1}. ${EMO.includes(p[2])?p[2]:''} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`:'').join('')}</div>`;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ch'){joined=false;draw()}
