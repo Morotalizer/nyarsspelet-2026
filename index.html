@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.7.0
+  Version:    1.7.1
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-25
 
   Ändringslogg
+  1.7.1  2026-12-25  Rättat: en borttagen spelare kan gå med igen.
   1.7.0  2026-12-25  Testspel med tio egna frågor, så att de riktiga inte avslöjas.
   1.6.1  2026-12-25  Tydligare fakta om Eurovision-vinnaren.
   1.6.0  2026-12-25  Domarbordet: skämtsamma kommentarer om spelarna mellan frågorna, på alla skärmar.
@@ -2661,7 +2662,7 @@ function draw(){if(!joined){if(key!=='form'){key='form';form()}return}
 const ko=S?.ko?.includes(me.id),ix=S?S.pl.findIndex(p=>p[0]===me.id):-1,my=S?.pl[ix],ph=ko?'ko':!S||!my?'wait':S.ph,out=ph==='q'&&performance.now()>end;
 const k=[ph,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='lobby'&&S.pl.length,ph==='rev'&&my[3]].join();if(k===key)return;key=k;
 const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
-if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Prata med den som styr spelet.</p>');
+if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Värden tog bort dig, men du kan gå med på nytt.</p><button class="go" id="re">Gå med igen</button>');
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2>`);
 else if(ph==='lobby')mid(`${hi}<h2 style="font-size:36px">Du är med, ${esc(me.n)}!</h2><p style="color:var(--gold);font-weight:600">${FIG[me.e]||''}</p><p>${S.pl.length} ${S.pl.length===1?'spelare':'spelare'} hittills. Spelet startar snart.</p><button id="ch">Byt namn</button>`);
 else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
@@ -2673,6 +2674,7 @@ M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!'
 else if(ph==='end'){if(ix<3)party(10);M.innerHTML=`${FOTO}<div class="ph join"><h1 style="font-size:46px">${ix===0?'Du vann!':`Plats ${ix+1}`}</h1><p>${my[3]} poäng. Gott nytt år, ${esc(me.n)}!</p>${list(ix,60)}</div>`}}
 const list=(ix,n)=>`<div class="lead">${S.pl.map((p,i)=>i<n||i===ix?`<div class="${i===ix?'me':''}">${i+1}. ${EMO.includes(p[2])?p[2]:''} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`:'').join('')}</div>`;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ch'){joined=false;draw()}
+if(b.id==='re'){me.id=rnd(10);pick=null;joined=false;store.set('ny26me_'+room,{...me,n:''});draw()}
 if(b.dataset.a&&S?.ph==='q'&&performance.now()<end&&pick?.k!==qk){pick={k:qk,a:+b.dataset.a,t:Math.round(performance.now()-qt)};navigator.vibrate?.(30);say();draw()}});
 draw()}
 addEventListener('hashchange',()=>location.reload());
