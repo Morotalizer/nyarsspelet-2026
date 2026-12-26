@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.15.0
+  Version:    1.16.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-26
 
   Ändringslogg
+  1.16.0 2026-12-26  Fast gästlänk (#lundby26) som passar på tryckta kort. Bara en värdskärm styr åt gången.
   1.15.0 2026-12-26  Fem nya nedräkningsspår i frågesportstil. Countryspåren kan väljas i inställningarna.
   1.14.1 2026-12-26  Rättat: värddatorn behåller samma QR-kod från dag till dag. Mobilen förklarar när värdskärmen inte svarar.
   1.14.0 2026-12-25  Efter sista frågan visas vilka tre som är på pallen, utan ordning. Tvåan och vinnaren avslöjas samtidigt.
@@ -2575,6 +2576,7 @@ const up=()=>cs.some(c=>c.connected);let first=1;setTimeout(()=>{first=0;net()},
 function net(){if(up()){first=0;$('#net').hidden=true}else if(!first){$('#net').hidden=false;$('#net').textContent='Ingen anslutning. Försöker igen …'}}
 return{up,send(t,d){const s=JSON.stringify(d);for(const c of cs)if(c.connected)c.publish(t,s)}}}
 const PINH='8daf00df511614a5463aecf2628fe8f937cf67b7c67f0c78be579182a9b294f0';
+const CARD='lundby26';                // fast rum, samma på alla värddatorer
 const room=location.hash.slice(1).toLowerCase();
 /^[a-z0-9]{8}$/.test(room)?player(room):store.get('ny26pin')===PINH?host():lock();
 // Pinkoden ligger bara som hash. Det är ett lås mot nyfikna, inte ett starkt skydd: sidan och koden är publika.
@@ -2588,11 +2590,13 @@ await new Promise(r=>setTimeout(r,1000));$('#pe').textContent='Fel pinkod. Förs
 function host(){
 let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true},store.get('ny26cfg'));MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
-const fresh=()=>({room:rnd(8),g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
+const fresh=()=>({room:CARD,g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
 if(H.ph==='q'||H.ph==='get'){H.ph='get';H.ans={};H.g=Date.now()}
 let t0=0,seq=0,tick,tm=[],seen={};
-const base=()=>'nyar2026/'+H.room+'/';
+const HID=rnd(12),born=Date.now();let paused=false;
+const bases=()=>[...new Set([CARD,H.room])].map(x=>'nyar2026/'+x+'/');   // äldre länkar från samma dator fungerar också
+function yieldTo(){paused=true;stop();music('');M.innerHTML=`${FOTO}<div class="mid join"><h2 style="font-size:32px">Spelet styrs från en annan skärm</h2><p>Bara en värdskärm kan vara igång åt gången.</p><button class="go" id="tk">Ta över här</button></div>`;$('#tk').onclick=()=>location.reload()}
 const pool=()=>[...QUESTIONS,...cfg.own];
 const act=()=>pool().filter(q=>!cfg.off.includes(q[0]));
 const rank=()=>Object.entries(H.pl).sort((a,b)=>b[1].p-a[1].p||a[1].n.localeCompare(b[1].n,'sv'));
@@ -2614,20 +2618,20 @@ if(!B.length)B.push(rem?one(['Domarbordet vet mer, men säger inget.','Håll i g
 return A}
 const finals=k=>{const R=rank();return R.length>2?R.slice(0,k).map(([id,p])=>[id,p.e,p.n]).sort((a,b)=>a[2].localeCompare(b[2],'sv')):[]};
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
-let L;const connect=()=>{L=link(base()+'p/+',(t,d)=>hear(t.split('/')[3],d))};
+let L;const connect=()=>{L=link(bases().flatMap(x=>[x+'p/+',x+'s']),(t,d)=>{const q=t.split('/');if(q[2]==='p')hear(q[3],d);else if(!paused&&d.hid&&d.hid!==HID&&d.born>born)yieldTo()})};
 let lastPub=0;
-function pub(){lastPub=Date.now();seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh,...(H.ph==='pod'?{fin:finals(3)}:{})};
+function pub(){if(paused)return;lastPub=Date.now();seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,hid:HID,born,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh,...(H.ph==='pod'?{fin:finals(3)}:{})};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
 if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],hint:H.hint,fin:H.i+1>=H.qs.length?finals(3):null,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
-L.send(base()+'s',d)}
-const save=()=>{H.at=Date.now();store.set('ny26host',H)};
+for(const x of bases())L.send(x+'s',d)}
+const save=()=>{if(paused)return;H.at=Date.now();store.set('ny26host',H)};
 const noBots=()=>{for(const k in H.pl)if(H.pl[k].bot)delete H.pl[k]};
 let plan={};
 function bots(){plan={};const q=H.qs[H.i],i=H.i;for(const[id,p]of Object.entries(H.pl)){const B=p.bot&&BOTS[p.bot-1];if(!B||Math.random()<B[4])continue;plan[id]=1;
 const a=Math.random()<B[2]?q.c:(q.c+1+(Math.random()*3|0))%4,t=1200+H.dur*1000*Math.min(.8,B[3]*.65+Math.random()*.25);
 later(()=>{if(H.ph!=='q'||H.i!==i||H.ans[id])return;H.ans[id]={a,t:performance.now()-t0};tone(520,0,.06,.04);count();pub();allIn()},t)}}
 function allIn(){const on=Object.keys(H.pl).filter(k=>H.pl[k].bot?plan[k]:Date.now()-(seen[k]||0)<15000);if(on.length&&on.every(k=>H.ans[k]))later(()=>H.ph==='q'&&reveal(),700)}
-function hear(id,d){if(!/^[a-z0-9]{10}$/.test(id)||H.ko.includes(id))return;
+function hear(id,d){if(paused||!/^[a-z0-9]{10}$/.test(id)||H.ko.includes(id))return;
 seen[id]=Date.now();if(Date.now()-lastPub>1500)pub();
 const n=String(d.n||'').replace(/\s+/g,' ').trim().slice(0,14),e=EMO.includes(d.e)?d.e:EMO[0];
 if(n&&!H.pl[id]){if(Object.keys(H.pl).length>=60)return;H.pl[id]={n,e,p:0,d:0,k:0};tone(660,0,.12);tone(880,.09,.16);save();if(H.ph==='lobby')ppl();else count();pub()}
@@ -2671,7 +2675,7 @@ const clock=()=>`<svg class="clock" viewBox="0 0 100 100" role="timer" aria-labe
 const lead=k=>`<div class="lead">${rank().slice(0,k).map(([,p],i)=>`<div>${place(p)}. ${p.e} ${esc(p.n)} ${move(place(p),p.r)}<b>${p.p}</b><small>${p.d?'+'+p.d:''}</small></div>`).join('')}</div>`;
 const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="qt">Avsluta spelet</button><button class="go" id="${id}">${label}</button></div>`;
 function draw(){const q=H.qs[H.i],P=H.ph;music({lobby:'lobby',q:'q',end:'end'}[P]||'');
-if(P==='lobby'){const url=location.href.split('#')[0]+'#'+H.room,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
+if(P==='lobby'){const url=location.href.split('#')[0]+'#'+CARD,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
 M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><div class="low"><div><p class="lead0">Vem minns året bäst? Skanna koden med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
 <div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${act().length} frågor, ${cfg.dur} sekunder per fråga. Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
@@ -2691,7 +2695,7 @@ if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
 ({go:()=>start(),tt:()=>start(true),rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,hp:()=>H.ph==='pod'&&end(),st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
-addEventListener('keydown',e=>{if($('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
+addEventListener('keydown',e=>{if(paused||$('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
 function qlist(){$('#dur').value=cfg.dur;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#sti').value=stil;$('#qc').textContent=`(${act().length})`;$('#ql').innerHTML=pool().map((q,i)=>`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${i>=QUESTIONS.length?`<button data-del="${i-QUESTIONS.length}">Ta bort</button>`:''}</li>`).join('')}
 $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][0];cfg.off=cfg.off.filter(x=>x!==q);if(!e.target.checked)cfg.off.push(q);saveCfg();$('#qc').textContent=`(${act().length})`};
 $('#ql').onclick=e=>{const d=e.target.dataset.del;if(d!=null){cfg.own.splice(d,1);saveCfg();qlist()}};
@@ -2725,7 +2729,7 @@ const ko=S?.ko?.includes(me.id),ix=S?S.pl.findIndex(p=>p[0]===me.id):-1,my=S?.pl
 const late=ph==='wait'&&Date.now()-since>8000?(L.up()?1:2):0,k=[ph,late,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='lobby'&&S.pl.length,ph==='rev'&&my[3],ph==='pod'&&S.sh].join();if(k===key)return;key=k;
 const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
 if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Värden tog bort dig, men du kan gå med på nytt.</p><button class="go" id="re">Gå med igen</button>');
-else if(late)mid(`${hi}<h2 style="font-size:30px">${late===1?'Värdskärmen svarar inte':'Ingen kontakt med nätet'}</h2><p>${late===1?'Spelsidan måste vara öppen på värdskärmen. Är den det? Skanna då QR-koden där igen.':'Kontrollera wifi eller mobildata.'}</p><p class="soft">Du kommer med automatiskt så fort det finns kontakt.</p><button id="rl">Försök igen</button>`);
+else if(late)mid(`${hi}<h2 style="font-size:30px">${late===1?'Spelet är inte igång än':'Ingen kontakt med nätet'}</h2><p>${late===1?'Det startar när värdskärmen är öppen.':'Kontrollera wifi eller mobildata.'}</p><p class="soft">Låt sidan vara öppen, så kommer du med automatiskt.</p><button id="rl">Försök igen</button>`);
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2>`);
 else if(ph==='lobby')mid(`${hi}<h2 style="font-size:36px">Du är med, ${esc(me.n)}!</h2><p style="color:var(--gold);font-weight:600">${FIG[me.e]||''}</p><p>${S.pl.length} ${S.pl.length===1?'spelare':'spelare'} hittills. Spelet startar snart.</p><button id="ch">Byt namn</button>`);
 else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
