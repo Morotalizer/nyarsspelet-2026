@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.17.0
+  Version:    1.18.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-26
 
   Ändringslogg
+  1.18.0 2026-12-26  Udda och tokigt handlar nu bara om 2026 (26 frågor). De tidlösa frågorna flyttade till testspelet.
   1.17.0 2026-12-26  Valbart antal frågor och kategorier som mixas. Ny kategori: Udda och tokigt (24 frågor).
   1.16.0 2026-12-26  Fast gästlänk (#lundby26) som passar på tryckta kort. Bara en värdskärm styr åt gången.
   1.15.0 2026-12-26  Fem nya nedräkningsspår i frågesportstil. Countryspåren kan väljas i inställningarna.
@@ -2473,7 +2474,7 @@ const QUESTIONS=[
 ["Vilket parti gick in i regeringen med M, KD och L efter valet?","Centerpartiet","Socialdemokraterna","Miljöpartiet","Sverigedemokraterna","Regeringen tillträdde den 4 december, 82 dagar efter valet."],
 ["Vilken månad släpptes spelet GTA 6?","November","Maj","Augusti","December","Den 19 november fick vi återvända till Vice City."]
 ];
-// ---------- Udda och tokigt ----------
+// ---------- Udda och tokigt 2026 ----------
 const ODD=[
 ["Vad försökte årets Ig Nobel-pristagare i fysik konstruera?","En pissoar som inte stänker","En tyst dammsugare","Ett paraply för hundar","En sko som knyter sig själv","Ig Nobelpriset går till forskning som först får folk att skratta och sedan att tänka."],
 ["Vad grävde forskare ner i 25 länder för att undersöka jorden?","Kalsonger","Ostmackor","Telefonkataloger","Tomtar","Ju mer av bomullen som ätits upp, desto mer liv i jorden. Det gav ett Ig Nobelpris i år."],
@@ -2486,19 +2487,21 @@ const ODD=[
 ["Vad byggde en tysk av 65 000 legobitar i år?","En jättekorv","En toalettstol","Sin svärmor","En ölsejdel","Bratwursten blev omkring två meter lång. Världsrekord, förstås."],
 ["Hur många ballonger drog en österrikare in genom näsan och ut genom munnen på en minut?","10","2","4","25","De var inte uppblåsta. Prova inte hemma, och särskilt inte vid bordet."],
 ["Vilka invaderade en matbutik i tyska Burgsinn i år?","50 får","50 vildsvin","50 nudister","50 höns","De välte varor i gångarna medan personalen försökte få ut dem."],
-["Vilket djur bröt sig in i en spritbutik och däckade på toaletten?","En tvättbjörn","En räv","En gås","En igelkott","Det var i Virginia 2025. I år hade souvenirerna dragit in över 290 000 dollar till ett djurhem."],
+["Vilket djurs fylla i en spritbutik hade i november dragit in 290 000 dollar till ett djurhem?","En tvättbjörn","En räv","En gås","En igelkott","Den däckade på butikens toalett i Virginia, och i år har souvenirerna sålt som smör."],
 ["Vad dök upp i en rondell i Västerås i januari 2026?","En jättelik penis","En uppblåsbar gurka","En guldmålad toalett","En fem meter hög kebab","Den var tillfällig, men syntes tydligt."],
 ["Vad fick läkare i Toulouse plocka ut ur en patients ändtarm?","En granat från första världskriget","En baguette","Ett litet Eiffeltorn","En champagneflaska","Patienten sökte vård i år med ”extremt obehag”. Det kan man förstå."],
-["Vad hände med Gävlebocken 2023?","Den åts upp av fåglar","Den blev stulen","Den kördes över av en plogbil","Den såldes på Blocket","Kajorna fann sädeskorn i halmen. 2025 blåste bocken omkull i stället."],
-["Vilken form har vombatens bajs?","Kuber","Stjärnor","Spiraler","Hjärtan","Kuberna rullar inte iväg, vilket är praktiskt när man markerar revir."],
-["Vilket är Skottlands nationaldjur?","Enhörningen","Fåret","Loch Ness-odjuret","Haggisen","Den har funnits i det skotska riksvapnet i hundratals år."],
-["Vilket djur förde Australien krig mot 1932?","Emun","Kängurun","Koalan","Kaninen","Armén skickade soldater med kulsprutor. Emuerna vann."],
-["Vad fick en forskare att sväva med magneter, tio år före sitt Nobelpris?","En groda","En korv","En hamster","Sin chef","Andre Geim är ensam om att ha fått både Ig Nobelpriset och Nobelpriset på egen hand."],
-["Hur länge varade världens kortaste krig?","Cirka 40 minuter","Sex timmar","Två dygn","En vecka","Det stod mellan Storbritannien och Zanzibar 1896."],
-["Vilken kroppsdel smakar fjärilar med?","Fötterna","Vingarna","Rumpan","Ögonen","De landar på en växt och känner direkt om den duger."],
-["Vad är hippopotomonstrosesquippedaliofobi?","Rädsla för långa ord","Rädsla för flodhästar","Rädsla för svärmödrar","Rädsla för tomma glas","Den som hittade på namnet var inte snäll."],
-["Vem är sir Nils Olav, generalmajor i norska gardet?","En pingvin","En get","En ren","En lax","Han bor på Edinburghs djurpark och inspekterar gardet när de är på besök."],
-["Vilken av de här är botaniskt sett ett bär?","Banan","Jordgubbe","Hallon","Björnbär","De andra tre heter bär eller ser ut som bär, men är det inte."]
+["Vad letade en man i Kansas City efter när han fastnade i tanken på en bajamaja?","Sin läsk","Sin vigselring","Sina löständer","Sin bilnyckel","Han satt fast i flera timmar innan brandmän klippte loss honom. Drycken var en Mountain Dew."],
+["Varför stämde en tysk turist en restaurang i New York på 100 000 dollar?","Salsan var för stark","Ölet var för varmt","Korven var för kort","Kyparen skrattade åt honom","Det var den gröna salsan som fick honom att koka över."],
+["Vad hittades instoppat i strumpor på en flygplats i Peru?","3 000 tarantler","200 levande räkor","40 marsvin","500 papegojägg","Tre resenärer greps i november, misstänkta för djursmuggling."],
+["Vad försökte över 250 personer göra med jätteskulpturen ”Bönan” i Chicago?","Flytta den lite åt vänster","Äta upp den","Krama den i ett dygn","Rulla ner den i sjön","De ville flytta den sju tum, knappt två decimeter. Bara för att."],
+["Vad kom rullande på två elsparkcyklar i Charlotte i USA?","En soffa","Ett badkar","En julgran","En häst","Polisen delade bilden och passade på att påminna om trafiksäkerhet."],
+["Vad stal en björn i Kalifornien på Nalle Puhs 100-årsdag?","Honung","En röd tröja","En ballong","En låda öl","Jubileet inföll i oktober. Bättre kunde han inte ha firat."],
+["Vilken känd tv-bil gav ett museum i Illinois en fartbot från Brooklyn?","KITT från Knight Rider","Batmobilen","Bilen i Dukes of Hazzard","Scooby-Doos skåpbil","En liknande bil med samma skylt hade fastnat i en fartkamera."],
+["Vad tävlade man i när ett japanskt madrassföretag delade ut över två miljoner yen?","Att sova","Att snarka","Att bädda","Kuddkrig","Vinnaren fick ungefär 14 000 dollar. Bästa jobbet någonsin."],
+["Vad har forskare hittat ett 295 miljoner år gammalt avtryck av?","Ett rumphål","En kyss","En navel","En finne","Det tillhörde ett kräldjur som satte sig i lera, och kan vara världens äldsta."],
+["Vem utsågs till hedersmarskalk för en julparad i Tennessee?","En stekt korvmacka","En get med hatt","Tomtens svärmor","En snögubbe","Mackan är en lokal favorit i byn Leiper’s Fork utanför Nashville."],
+["Vart ledde ett felaktigt telefonnummer i en myndighetsvarning i Maryland?","Till en sexlinje","Till en pizzeria","Till en spådam","Till Vita huset","Det var under Thanksgiving, och resenärerna fick inte den hjälp de väntat sig."],
+["Vad eldade hundratals upp i Annapolis för att fira att våren kommit?","Sina strumpor","Sina räkningar","Sina kalsonger","Sina julgranar","Vinterstrumporna behövs inte längre när båtsäsongen börjar."]
 ];
 // ---------- Testspel: helt andra frågor ----------
 const TESTQ=[
@@ -2511,7 +2514,17 @@ const TESTQ=[
 ["Vilket år vann ABBA Eurovision med ”Waterloo”?","1974","1972","1976","1979","Tävlingen hölls i Brighton i England."],
 ["Vad heter Pippi Långstrumps häst?","Lilla Gubben","Herr Nilsson","Brunte","Svarten","Herr Nilsson är apan."],
 ["Vad kallas en champagneflaska på 1,5 liter?","Magnum","Jeroboam","Balthazar","Piccolo","Den rymmer lika mycket som två vanliga flaskor."],
-["Hur många minuter går det på ett dygn?","1 440","1 240","1 640","2 400","24 timmar gånger 60 minuter."]];
+["Hur många minuter går det på ett dygn?","1 440","1 240","1 640","2 400","24 timmar gånger 60 minuter."],
+["Vad hände med Gävlebocken 2023?","Den åts upp av fåglar","Den blev stulen","Den kördes över av en plogbil","Den såldes på Blocket","Kajorna fann sädeskorn i halmen. 2025 blåste bocken omkull i stället."],
+["Vilken form har vombatens bajs?","Kuber","Stjärnor","Spiraler","Hjärtan","Kuberna rullar inte iväg, vilket är praktiskt när man markerar revir."],
+["Vilket är Skottlands nationaldjur?","Enhörningen","Fåret","Loch Ness-odjuret","Haggisen","Den har funnits i det skotska riksvapnet i hundratals år."],
+["Vilket djur förde Australien krig mot 1932?","Emun","Kängurun","Koalan","Kaninen","Armén skickade soldater med kulsprutor. Emuerna vann."],
+["Vad fick en forskare att sväva med magneter, tio år före sitt Nobelpris?","En groda","En korv","En hamster","Sin chef","Andre Geim är ensam om att ha fått både Ig Nobelpriset och Nobelpriset på egen hand."],
+["Hur länge varade världens kortaste krig?","Cirka 40 minuter","Sex timmar","Två dygn","En vecka","Det stod mellan Storbritannien och Zanzibar 1896."],
+["Vilken kroppsdel smakar fjärilar med?","Fötterna","Vingarna","Rumpan","Ögonen","De landar på en växt och känner direkt om den duger."],
+["Vad är hippopotomonstrosesquippedaliofobi?","Rädsla för långa ord","Rädsla för flodhästar","Rädsla för svärmödrar","Rädsla för tomma glas","Den som hittade på namnet var inte snäll."],
+["Vem är sir Nils Olav, generalmajor i norska gardet?","En pingvin","En get","En ren","En lax","Han bor på Edinburghs djurpark och inspekterar gardet när de är på besök."],
+["Vilken av de här är botaniskt sett ett bär?","Banan","Jordgubbe","Hallon","Björnbär","De andra tre heter bär eller ser ut som bär, men är det inte."]];
 // Fiktiva spelare i testspelet: namn, figur, chans att svara rätt, långsamhet (0-1), chans att inte svara
 const BOTS=[['Bubbel-Berit','🍾',.65,.35,0],['Snaps-Sven','🥴',.5,.5,.1],['Raket-Rut','🐇',.5,.05,0],['Glögg-Gunnar','🌭',.65,.8,.05],['Nubbe-Nisse','🤡',.35,.2,.05]];
 // ---------- Domarbordet: {n} = namn, {x} = antal i rad, {s} = sekunder ----------
@@ -2628,7 +2641,7 @@ let t0=0,seq=0,tick,tm=[],seen={};
 const HID=rnd(12),born=Date.now();let paused=false;
 const bases=()=>[...new Set([CARD,H.room])].map(x=>'nyar2026/'+x+'/');   // äldre länkar från samma dator fungerar också
 function yieldTo(){paused=true;stop();music('');M.innerHTML=`${FOTO}<div class="mid join"><h2 style="font-size:32px">Spelet styrs från en annan skärm</h2><p>Bara en värdskärm kan vara igång åt gången.</p><button class="go" id="tk">Ta över här</button></div>`;$('#tk').onclick=()=>location.reload()}
-const KAT={a:'Årets händelser',t:'Udda och tokigt',e:'Egna frågor'};
+const KAT={a:'Årets händelser',t:'Udda och tokigt 2026',e:'Egna frågor'};
 const pool=()=>[...QUESTIONS.map(q=>['a',q]),...ODD.map(q=>['t',q]),...cfg.own.map(q=>['e',q])];
 const act=k=>pool().filter(([c,q])=>(k?c===k:cfg.kat[c])&&!cfg.off.includes(q[0]));
 const antal=()=>Math.min(cfg.ant||999,act().length);
@@ -2679,7 +2692,7 @@ if(H.ph==='q'&&H.pl[id]&&d.g===H.g&&d.i===H.i&&!H.ans[id]&&[0,1,2,3].includes(d.
 const el=performance.now()-t0,t=Math.min(el,Math.max(0,Number(d.t)||0,el-4000));
 H.ans[id]={a:d.a,t:Math.min(t,H.dur*1000)};tone(520,0,.06,.04);count();pub();
 allIn()}}
-function start(test){wakeAudio();awake();H.test=test===true;noBots();if(H.test)BOTS.forEach(([n,e],i)=>H.pl['bot000000'+i]={n,e,bot:i+1,p:0,d:0,k:0});let qs=H.test?TESTQ:pick();if(H.test)qs=mix(qs);H.g=Date.now();H.dur=cfg.dur;H.i=0;H.ans={};
+function start(test){wakeAudio();awake();H.test=test===true;noBots();if(H.test)BOTS.forEach(([n,e],i)=>H.pl['bot000000'+i]={n,e,bot:i+1,p:0,d:0,k:0});let qs=H.test?TESTQ:pick();if(H.test)qs=mix(qs).slice(0,10);H.g=Date.now();H.dur=cfg.dur;H.i=0;H.ans={};
 H.qs=qs.map(q=>{const a=mix([1,2,3,4]);return{q:q[0],a:a.map(k=>q[k]),c:a.indexOf(1),f:q[5]||''}});for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=p.r=0;ready()}
 function stop(){clearInterval(tick);tm.forEach(clearTimeout);tm=[]}
 function ready(){stop();H.ph='get';H.ans={};save();draw();let n=3;const f=()=>{const b=$('.big');if(b)b.textContent=n;tone(440)};f();tick=setInterval(()=>{if(--n>0)f();else ask()},1000);pub()}
