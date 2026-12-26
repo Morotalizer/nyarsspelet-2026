@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.14.0
+  Version:    1.14.1
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
-  Uppdaterad: 2026-12-25
+  Uppdaterad: 2026-12-26
 
   Ändringslogg
+  1.14.1 2026-12-26  Rättat: värddatorn behåller samma QR-kod från dag till dag. Mobilen förklarar när värdskärmen inte svarar.
   1.14.0 2026-12-25  Efter sista frågan visas vilka tre som är på pallen, utan ordning. Tvåan och vinnaren avslöjas samtidigt.
   1.13.0 2026-12-25  Placeringarna är hemliga de tre sista frågorna, bara ledtrådar visas. Plats fyra och nedåt visas först efter vinnaren.
   1.12.0 2026-12-25  Fem fiktiva spelare i testspelet.
@@ -2584,7 +2585,7 @@ function host(){
 let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true},store.get('ny26cfg'));MU.on=cfg.mus;addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:rnd(8),g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
-let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5)H=fresh();
+let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
 if(H.ph==='q'||H.ph==='get'){H.ph='get';H.ans={};H.g=Date.now()}
 let t0=0,seq=0,tick,tm=[],seen={};
 const base=()=>'nyar2026/'+H.room+'/';
@@ -2610,7 +2611,8 @@ return A}
 const finals=k=>{const R=rank();return R.length>2?R.slice(0,k).map(([id,p])=>[id,p.e,p.n]).sort((a,b)=>a[2].localeCompare(b[2],'sv')):[]};
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
 let L;const connect=()=>{L=link(base()+'p/+',(t,d)=>hear(t.split('/')[3],d))};
-function pub(){seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh,...(H.ph==='pod'?{fin:finals(3)}:{})};
+let lastPub=0;
+function pub(){lastPub=Date.now();seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]),sh:H.sh,...(H.ph==='pod'?{fin:finals(3)}:{})};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
 if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],hint:H.hint,fin:H.i+1>=H.qs.length?finals(3):null,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
 L.send(base()+'s',d)}
@@ -2622,7 +2624,7 @@ const a=Math.random()<B[2]?q.c:(q.c+1+(Math.random()*3|0))%4,t=1200+H.dur*1000*M
 later(()=>{if(H.ph!=='q'||H.i!==i||H.ans[id])return;H.ans[id]={a,t:performance.now()-t0};tone(520,0,.06,.04);count();pub();allIn()},t)}}
 function allIn(){const on=Object.keys(H.pl).filter(k=>H.pl[k].bot?plan[k]:Date.now()-(seen[k]||0)<15000);if(on.length&&on.every(k=>H.ans[k]))later(()=>H.ph==='q'&&reveal(),700)}
 function hear(id,d){if(!/^[a-z0-9]{10}$/.test(id)||H.ko.includes(id))return;
-seen[id]=Date.now();
+seen[id]=Date.now();if(Date.now()-lastPub>1500)pub();
 const n=String(d.n||'').replace(/\s+/g,' ').trim().slice(0,14),e=EMO.includes(d.e)?d.e:EMO[0];
 if(n&&!H.pl[id]){if(Object.keys(H.pl).length>=60)return;H.pl[id]={n,e,p:0,d:0,k:0};tone(660,0,.12);tone(880,.09,.16);save();if(H.ph==='lobby')ppl();else count();pub()}
 else if(n&&(H.pl[id].n!==n||H.pl[id].e!==e)){H.pl[id].n=n;H.pl[id].e=e;if(H.ph==='lobby')ppl()}
@@ -2699,7 +2701,7 @@ loadMusic();connect();save();if(H.ph==='pod')H.ph='end',H.sh=0;if(H.ph==='get')r
 // ================= SPELARE =================
 function player(room){
 const base='nyar2026/'+room+'/',me=store.get('ny26me_'+room)||{id:rnd(10),n:'',e:''};if(!FIG[me.e])me.e=EMO[Math.random()*EMO.length|0];store.set('ny26me_'+room,me);
-let S=null,at=0,key='',qk='',end=0,qt=0,pick=null,sentAt=0,joined=!!me.n;
+let S=null,at=0,key='',qk='',end=0,qt=0,pick=null,sentAt=0,joined=!!me.n,since=Date.now();
 const L=link(base+'s',(t,d)=>{if(!(d.s>(S?.s||0))||!Array.isArray(d.pl))return;S=d;at=Date.now();
 if(d.ph==='q'){const k=d.g+'/'+d.i,n=performance.now();if(k!==qk){qk=k;qt=n-(d.dur*1000-d.left);end=n+d.left;pick=null;navigator.vibrate?.(60)}else end=Math.min(end,n+d.left)}
 draw()});
@@ -2710,14 +2712,15 @@ setInterval(()=>{const b=$('.bar i');if(b&&S?.ph==='q')b.style.transform=`scaleX
 document.addEventListener('visibilitychange',()=>!document.hidden&&say());
 function form(){M.innerHTML=`${FOTO}<form class="ph join" id="jf"><h1 style="font-size:36px;text-shadow:0 2px 14px #000">Nyårsspelet i Lundby 2026</h1><label for="nm">Vad heter du?</label><input type="text" id="nm" maxlength="14" autocomplete="nickname" required placeholder="Namn eller smeknamn"><p>Välj figur: <b id="fn" aria-live="polite">${FIG[me.e]||''}</b></p><div class="em">${EMO.map(e=>`<button type="button" aria-pressed="${e===me.e}" aria-label="${FIG[e]}" data-e="${e}">${e}</button>`).join('')}</div><button class="go stick">Gå med</button></form>`;$('#nm').value=me.n;
 $('#jf').onclick=e=>{const x=e.target.dataset.e;if(x){me.e=x;$('#fn').textContent=FIG[x];M.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===x))}};
-$('#jf').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return;me.n=n;joined=true;store.set('ny26me_'+room,me);awake();key='';say();draw()}}
+$('#jf').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return;me.n=n;joined=true;since=Date.now();store.set('ny26me_'+room,me);awake();key='';say();draw()}}
 const mid=h=>M.innerHTML=`${FOTO}<div class="mid join">${h}</div>`;
 const pos=p=>1+S.pl.filter(o=>o[3]>p[3]).length;
 function draw(){if(!joined){if(key!=='form'){key='form';form()}return}
 const ko=S?.ko?.includes(me.id),ix=S?S.pl.findIndex(p=>p[0]===me.id):-1,my=S?.pl[ix],ph=ko?'ko':!S||!my?'wait':S.ph,out=ph==='q'&&performance.now()>end;
-const k=[ph,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='lobby'&&S.pl.length,ph==='rev'&&my[3],ph==='pod'&&S.sh].join();if(k===key)return;key=k;
+const late=ph==='wait'&&Date.now()-since>8000?(L.up()?1:2):0,k=[ph,late,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='lobby'&&S.pl.length,ph==='rev'&&my[3],ph==='pod'&&S.sh].join();if(k===key)return;key=k;
 const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
 if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Värden tog bort dig, men du kan gå med på nytt.</p><button class="go" id="re">Gå med igen</button>');
+else if(late)mid(`${hi}<h2 style="font-size:30px">${late===1?'Värdskärmen svarar inte':'Ingen kontakt med nätet'}</h2><p>${late===1?'Spelsidan måste vara öppen på värdskärmen. Är den det? Skanna då QR-koden där igen.':'Kontrollera wifi eller mobildata.'}</p><p class="soft">Du kommer med automatiskt så fort det finns kontakt.</p><button id="rl">Försök igen</button>`);
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2>`);
 else if(ph==='lobby')mid(`${hi}<h2 style="font-size:36px">Du är med, ${esc(me.n)}!</h2><p style="color:var(--gold);font-weight:600">${FIG[me.e]||''}</p><p>${S.pl.length} ${S.pl.length===1?'spelare':'spelare'} hittills. Spelet startar snart.</p><button id="ch">Byt namn</button>`);
 else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
@@ -2729,7 +2732,8 @@ M.innerHTML=`<div class="ph"><div class="res ${ok?'ok':'bad'}"><h2>${ok?'Rätt!'
 else if(ph==='pod'){if(ix>2)mid(`${hi}<h2 style="font-size:34px">Ingen prispall den här gången</h2><p>Din placering visas när vinnaren är utsedd.</p>`);else if(ix<S.sh)mid(`${hi}<h2 style="font-size:34px">${S.sh<3&&S.pl.length>2?'Etta eller tvåa?':'Du är på prispallen!'}</h2><p>Titta på värdskärmen, svaret kommer strax.</p>`);else{party(4);mid(`${hi}<h2 style="font-size:40px">Plats ${pos(my)}</h2><p>${my[3]} poäng. Grattis!</p>`)}}
 else if(ph==='end'){if(ix<3)party(10);M.innerHTML=`${FOTO}<div class="ph join"><h1 style="font-size:46px">${pos(my)===1?'Du vann!':`Plats ${pos(my)}`}</h1><p>${my[3]} poäng. Gott nytt år, ${esc(me.n)}!</p>${list(ix,60)}</div>`}}
 const list=(ix,n)=>`<div class="lead">${S.pl.map((p,i)=>i<n||i===ix?`<div class="${i===ix?'me':''}">${pos(p)}. ${EMO.includes(p[2])?p[2]:''} ${esc(p[1])} ${S.ph==='rev'?move(pos(p),p[6]):''}<b>${Number(p[3])||0}</b></div>`:'').join('')}</div>`;
-M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ch'){joined=false;draw()}
+M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rl')location.reload();
+if(b.id==='ch'){joined=false;draw()}
 if(b.id==='re'){me.id=rnd(10);pick=null;joined=false;store.set('ny26me_'+room,{...me,n:''});draw()}
 if(b.dataset.a&&S?.ph==='q'&&performance.now()<end&&pick?.k!==qk){pick={k:qk,a:+b.dataset.a,t:Math.round(performance.now()-qt)};navigator.vibrate?.(30);say();draw()}});
 draw()}
