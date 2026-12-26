@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.14.1
+  Version:    1.15.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-26
 
   Ändringslogg
+  1.15.0 2026-12-26  Fem nya nedräkningsspår i frågesportstil. Countryspåren kan väljas i inställningarna.
   1.14.1 2026-12-26  Rättat: värddatorn behåller samma QR-kod från dag till dag. Mobilen förklarar när värdskärmen inte svarar.
   1.14.0 2026-12-25  Efter sista frågan visas vilka tre som är på pallen, utan ordning. Tvåan och vinnaren avslöjas samtidigt.
   1.13.0 2026-12-25  Placeringarna är hemliga de tre sista frågorna, bara ledtrådar visas. Plats fyra och nedåt visas först efter vinnaren.
@@ -120,6 +121,7 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 <label>Tid per fråga <select id="dur"><option value="15">15 sekunder</option><option value="20">20 sekunder</option><option value="30">30 sekunder</option><option value="45">45 sekunder</option></select></label>
 <label class="row"><input type="checkbox" id="shuf" style="width:22px;height:22px"> Blanda frågornas ordning</label>
 <label class="row"><input type="checkbox" id="mus" style="width:22px;height:22px"> Bakgrundsmusik</label>
+<label>Musik under frågorna <select id="sti"><option value="">Frågesport</option><option value="c">Country</option></select></label>
 <h2 style="font-size:24px">Lägg till egen fråga</h2>
 <form id="nf"><input type="text" id="nq" placeholder="Frågan, t.ex. Vart åkte vi i somras?" aria-label="Fråga" maxlength="140" required>
 <input type="text" id="n0" placeholder="Rätt svar" aria-label="Rätt svar" maxlength="50" required>
@@ -2530,15 +2532,17 @@ function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator
 const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();unpack()}catch{}};
 // Inspelad musik: slingorna (f1-f5) har 0,5 s marginal på var sida, spurterna (s1-s5) är exakt 10 s.
 let song=1,songs=[];const nextSong=()=>{if(!songs.length){songs=mix([1,2,3,4,5]);if(songs[4]===song)songs.reverse()}song=songs.pop()};
-const AU={raw:{},buf:{},len:{lobby:36.923077,f1:14.545455,f2:16,f3:13.333333,f4:16,f5:14.545455,final:30.476190}},TRK=['lobby','slut','fanfar','final','virvel','storvirvel',...[1,2,3,4,5].flatMap(n=>['f'+n,'s'+n])];
-const loadMusic=()=>TRK.forEach(n=>fetch(`ljud/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){AU.raw[n]=b;unpack()}}).catch(()=>{}));
+const AU={raw:{},buf:{},len:{lobby:36.923077,f1:16,f2:17.777778,f3:14.545455,f4:16,f5:14.545455,cf1:14.545455,cf2:16,cf3:13.333333,cf4:16,cf5:14.545455,final:30.476190}},ask4={};
+let stil='';                         // '' = frågesport (f1, s1 ...), 'c' = country (cf1, cs1 ...)
+const TRK=()=>['lobby','slut','fanfar','final','virvel','storvirvel',...[1,2,3,4,5].flatMap(n=>[stil+'f'+n,stil+'s'+n])];
+const loadMusic=()=>TRK().forEach(n=>{if(ask4[n])return;ask4[n]=1;fetch(`ljud/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){AU.raw[n]=b;unpack()}else ask4[n]=0}).catch(()=>{ask4[n]=0})});
 function unpack(){if(ac)for(const n in AU.raw){const b=AU.raw[n];delete AU.raw[n];ac.decodeAudioData(b).then(x=>AU.buf[n]=x,()=>{})}}
-const tuned=()=>TRK.every(n=>AU.buf[n]);
+const tuned=()=>TRK().every(n=>AU.buf[n]);
 function sting(n){if(mute||!ac||!AU.buf[n])return false;const s=ac.createBufferSource();s.buffer=AU.buf[n];s.connect(out);s.start();return true}
 function play(n,t,off,loop,dest){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=AU.buf[n];if(loop){s.loop=true;s.loopStart=.5;s.loopEnd=.5+AU.len[n]}s.connect(g).connect(dest);s.start(t,off);MU.src.push(s);return g}
 function band(){const t=ac.currentTime+.03,m=MU.mode;MU.bus=ac.createGain();MU.bus.gain.value=mute||!MU.on?0:1;MU.bus.connect(out);MU.src=[];
 if(m!=='q')return play(m==='end'?'final':'lobby',t,.5,true,MU.bus);
-const l=MU.left-.03;if(l>10){const g=play('f'+song,t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play('s'+song,x,0,false,MU.bus)}else if(l>.3)play('s'+song,t,10-l,false,MU.bus)}
+const l=MU.left-.03;if(l>10){const g=play(stil+'f'+song,t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play(stil+'s'+song,x,0,false,MU.bus)}else if(l>.3)play(stil+'s'+song,t,10-l,false,MU.bus)}
 // Musiken spelas live av webbläsaren (egen slinga, inga ljudfiler). left = sekunder kvar av frågan.
 const MU={src:null,mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
 const hz=n=>440*2**((n-69)/12);
@@ -2582,7 +2586,7 @@ await new Promise(r=>setTimeout(r,1000));$('#pe').textContent='Fel pinkod. Förs
 
 // ================= VÄRD =================
 function host(){
-let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true},store.get('ny26cfg'));MU.on=cfg.mus;addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
+let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true},store.get('ny26cfg'));MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:rnd(8),g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
@@ -2688,10 +2692,11 @@ if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
 addEventListener('keydown',e=>{if($('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
-function qlist(){$('#dur').value=cfg.dur;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#qc').textContent=`(${act().length})`;$('#ql').innerHTML=pool().map((q,i)=>`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${i>=QUESTIONS.length?`<button data-del="${i-QUESTIONS.length}">Ta bort</button>`:''}</li>`).join('')}
+function qlist(){$('#dur').value=cfg.dur;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#sti').value=stil;$('#qc').textContent=`(${act().length})`;$('#ql').innerHTML=pool().map((q,i)=>`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${i>=QUESTIONS.length?`<button data-del="${i-QUESTIONS.length}">Ta bort</button>`:''}</li>`).join('')}
 $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][0];cfg.off=cfg.off.filter(x=>x!==q);if(!e.target.checked)cfg.off.push(q);saveCfg();$('#qc').textContent=`(${act().length})`};
 $('#ql').onclick=e=>{const d=e.target.dataset.del;if(d!=null){cfg.own.splice(d,1);saveCfg();qlist()}};
 $('#dur').onchange=e=>{cfg.dur=+e.target.value;saveCfg()};$('#shuf').onchange=e=>{cfg.shuf=e.target.checked;saveCfg()};
+$('#sti').onchange=e=>{stil=cfg.stil=e.target.value;saveCfg();loadMusic()};
 $('#mus').onchange=e=>{MU.on=cfg.mus=e.target.checked;saveCfg()};
 $('#nf').onsubmit=e=>{e.preventDefault();cfg.own.push([...['nq','n0','n1','n2','n3'].map(k=>$('#'+k).value.trim()),'']);saveCfg();e.target.reset();qlist();$('#nq').focus()};
 $('#lk').onclick=()=>{store.set('ny26pin',null);location.reload()};
