@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.20.0
+  Version:    1.21.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.21.0 2026-12-29  Liten QR-kod på värdskärmen som förstoras vid klick. Mer plats för chatten.
   1.20.0 2026-12-29  Roligare väntrum: alla spelare syns på mobilerna, domarbordet skojar och det finns en chatt.
   1.19.0 2026-12-26  Mobilerna visar samma prisutdelning som värdskärmen, i samma takt.
   1.18.0 2026-12-26  Udda och tokigt handlar nu bara om 2026 (26 frågor). De tidlösa frågorna flyttade till testspelet.
@@ -124,12 +125,17 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 @media(max-width:760px){.wait{height:calc(100svh - 32px);padding-top:24svh!important}main:has(.wait){min-height:0}main:has(.wait) .foto{height:32svh}#side{position:static;width:auto;height:auto}#side .cl{flex:none;max-height:180px}.intro:has(#side:not([hidden])){grid-template-rows:auto auto auto}}
 @media(max-height:560px){.wait{padding-top:0!important;height:calc(100svh - 32px)}main:has(.wait) .foto{display:none}}
 @media(min-width:761px){.wait{height:min(720px,calc(100svh - 60px))}}
+@media(min-width:761px){.low{grid-template-columns:minmax(0,1fr) min(25vw,380px)}#side{height:calc(100svh - 270px)}}
+.low .qr{width:132px;padding:8px 8px 4px;border-radius:14px;justify-self:end;color:#2c0a1e;min-height:0}.low .qr span{display:block;font-size:14px;line-height:1.5}
+#qd{background:#fff;color:#2c0a1e;width:fit-content;max-width:94vw;max-height:96svh;text-align:center;padding:16px 22px;cursor:pointer}#qd[open]{display:grid;gap:6px;justify-items:center}#qb{width:min(72svh,84vw)}#qb svg{display:block;width:100%;height:auto}#qd p{font-size:clamp(18px,2vw,28px);font-weight:600}#qd #qu{font-size:14px;font-weight:400;overflow-wrap:anywhere}
+@media(max-width:760px){.low .qr{justify-self:start;order:-1}}
 [hidden]{display:none!important}
 @media(max-width:760px){.lob,.two{grid-template-columns:minmax(0,1fr)}.lob{align-content:start}.qr{max-width:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="fx" aria-hidden="true"></canvas><main id="m"></main>
 <div class="net" id="net" role="status" hidden></div>
+<dialog id="qd" aria-label="QR-kod till spelet"><div id="qb"></div><p>Skanna med mobilkameran</p><p id="qu"></p><button id="qx" class="go">Stäng</button></dialog>
 <dialog id="dlg" aria-labelledby="dh"><div class="set">
 <div class="top"><h2 id="dh">Inställningar</h2><button id="dx">Klar</button></div>
 <fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="padding:0">Kategorier, välj flera för att blanda</legend><label class="row"><input type="checkbox" id="k_a" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_t" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_e" class="ck"> <span></span></label></fieldset>
@@ -2760,12 +2766,12 @@ function hand(r,s){const h=$('#hand');if(!h)return;h.setAttribute('transform',`r
 const clock=()=>`<svg class="clock" viewBox="0 0 100 100" role="timer" aria-label="Tid kvar"><circle cx="50" cy="50" r="48" fill="#fff4e6"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#cf2f3c" stroke-width="7" stroke-dasharray="276.460" transform="rotate(-90 50 50) scale(1 -1) translate(0 -100)"/>${[...Array(12)].map((_,i)=>`<rect x="49" y="12" width="2" height="${i%3?4:8}" fill="#2c0a1e" transform="rotate(${i*30} 50 50)"/>`).join('')}<g id="hand"><path d="M48 50 50 17l2 33z" fill="#2c0a1e"/></g><circle cx="50" cy="50" r="17" fill="#2c0a1e"/><text id="sec" x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="#f3cf8e"></text></svg>`;
 const lead=k=>`<div class="lead">${rank().slice(0,k).map(([,p],i)=>`<div>${place(p)}. ${p.e} ${esc(p.n)} ${move(place(p),p.r)}<b>${p.p}</b><small>${p.d?'+'+p.d:''}</small></div>`).join('')}</div>`;
 const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="qt">Avsluta spelet</button><button class="go" id="${id}">${label}</button></div>`;
-function draw(){const q=H.qs[H.i],P=H.ph;music({lobby:'lobby',q:'q',end:'end'}[P]||'');
+function draw(){const q=H.qs[H.i],P=H.ph;if(P!=='lobby'&&$('#qd').open)$('#qd').close();music({lobby:'lobby',q:'q',end:'end'}[P]||'');
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+CARD,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
-M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Skanna koden med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
+M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Klicka på QR-koden för att visa den stort, skanna med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
 <div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${info()} Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
-${ok?`<div class="qr">${sq}</div>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();side();
+${ok?`<button class="qr" id="qm" aria-label="Visa QR-koden i stort format">${sq}<span>Visa stor</span></button>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();side();$('#qb').innerHTML=sq;$('#qu').textContent=url;
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
 else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
 else if(P==='q'||P==='rev'){const r=P==='rev',cnt=[0,1,2,3].map(k=>Object.values(H.ans).filter(a=>a.a===k).length);
@@ -2777,7 +2783,7 @@ let arm=0;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wakeAudio();const k=b.dataset.ko;
 if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);H.chat=(H.chat||[]).filter(m=>m[1]!==k);save();ppl();side();pub()}
 if(b.dataset.del){H.chat=(H.chat||[]).filter(m=>m[0]!==b.dataset.del);save();side();pub()}
-({go:()=>start(),tt:()=>start(true),rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,hp:()=>H.ph==='pod'&&end(),st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
+({go:()=>start(),tt:()=>start(true),rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,hp:()=>H.ph==='pod'&&end(),qm(){$('#qd').showModal()},st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
 addEventListener('keydown',e=>{if(paused||$('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
@@ -2795,6 +2801,7 @@ $('#cr').onclick=e=>{H.chat=[];save();side();pub();e.target.textContent='Chatten
 $('#mus').onchange=e=>{MU.on=cfg.mus=e.target.checked;saveCfg()};
 $('#nf').onsubmit=e=>{e.preventDefault();cfg.own.push([...['nq','n0','n1','n2','n3'].map(k=>$('#'+k).value.trim()),'']);cfg.kat={...cfg.kat,e:true};saveCfg();e.target.reset();qlist();$('#nq').focus()};
 $('#lk').onclick=()=>{store.set('ny26pin',null);location.reload()};
+$('#qd').onclick=()=>$('#qd').close();
 $('#dx').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>H.ph==='lobby'&&draw());
 loadMusic();connect();save();if(H.ph==='pod')H.ph='end',H.sh=0;if(H.ph==='get')ready();else draw();setInterval(pub,2000);awake();party(4)}
 
