@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.19.0
+  Version:    1.20.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
-  Uppdaterad: 2026-12-26
+  Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.20.0 2026-12-29  Roligare väntrum: alla spelare syns på mobilerna, domarbordet skojar och det finns en chatt.
   1.19.0 2026-12-26  Mobilerna visar samma prisutdelning som värdskärmen, i samma takt.
   1.18.0 2026-12-26  Udda och tokigt handlar nu bara om 2026 (26 frågor). De tidlösa frågorna flyttade till testspelet.
   1.17.0 2026-12-26  Valbart antal frågor och kategorier som mixas. Ny kategori: Udda och tokigt (24 frågor).
@@ -115,6 +116,14 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 .hem{border:2px dashed var(--gold);border-radius:16px;padding:18px 20px;display:grid;gap:10px;text-align:center}.hem h2{font-size:clamp(24px,2.2vw,38px);color:var(--gold)}.hem p{font-size:clamp(18px,1.7vw,27px);line-height:1.3}
 .fin{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.fin span{background:#fff4e6;color:#2c0a1e;border-radius:99px;padding:6px 18px;font-weight:600;font-size:clamp(18px,1.8vw,28px)}
 .ptop{text-align:center}.ph .ptop{font-size:38px}.ph .pod{gap:8px;margin:0 auto}.own{text-align:center;font-size:20px;font-weight:600}
+.jk{background:#fff4e6;color:#2c0a1e;border-radius:14px;padding:10px 14px;display:flex;gap:10px;line-height:1.3;font-weight:600}.jk span{font-size:1.2em;line-height:1.1}
+.msg{background:#451029e6;color:var(--ink);border-radius:14px;padding:8px 14px;font-size:16px;font-weight:400;line-height:1.35;text-align:left;overflow-wrap:anywhere;min-height:0;justify-self:start;max-width:92%}.msg b{color:var(--gold)}.msg.mine{background:#0d5f60;justify-self:end}.msg.wt{opacity:.6}
+.wait{gap:12px;flex:none!important}.wait h2{font-size:26px}.wait .top button{min-height:44px;padding:6px 14px;font-size:15px}.wp{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow-y:auto;flex:none}.wp span{background:var(--card);border-radius:99px;padding:4px 12px;font-size:16px}.wp .me{background:var(--gold);color:#2c0a1e;font-weight:600}
+#wc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:150px}#wl{flex:1 1 0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:90px}#wl>:first-child{margin-top:auto}#wl>*{flex:none;align-self:flex-start}#wl .mine{align-self:flex-end}#wf{display:flex;gap:8px;flex:none}#wf input{flex:1}#wf .go{flex:none;padding:8px 16px;font-size:16px}
+#side{position:absolute;right:0;top:0;width:min(25vw,380px);height:39svh;display:flex;flex-direction:column;gap:8px}#side>*{flex:none}#side .cl{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}#side .msg{flex:none;align-self:flex-start}#side .msg{font-size:clamp(15px,1.2vw,20px);max-width:100%}
+@media(max-width:760px){.wait{height:calc(100svh - 32px);padding-top:24svh!important}main:has(.wait){min-height:0}main:has(.wait) .foto{height:32svh}#side{position:static;width:auto;height:auto}#side .cl{flex:none;max-height:180px}.intro:has(#side:not([hidden])){grid-template-rows:auto auto auto}}
+@media(max-height:560px){.wait{padding-top:0!important;height:calc(100svh - 32px)}main:has(.wait) .foto{display:none}}
+@media(min-width:761px){.wait{height:min(720px,calc(100svh - 60px))}}
 [hidden]{display:none!important}
 @media(max-width:760px){.lob,.two{grid-template-columns:minmax(0,1fr)}.lob{align-content:start}.qr{max-width:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -129,6 +138,8 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 <label>Tid per fråga <select id="dur"><option value="15">15 sekunder</option><option value="20">20 sekunder</option><option value="30">30 sekunder</option><option value="45">45 sekunder</option></select></label>
 <label class="row"><input type="checkbox" id="shuf" style="width:22px;height:22px"> Blanda ordningen även med en enda kategori</label>
 <label class="row"><input type="checkbox" id="mus" style="width:22px;height:22px"> Bakgrundsmusik</label>
+<label class="row"><input type="checkbox" id="cht" style="width:22px;height:22px"> Chatt i väntrummet</label>
+<button id="cr" type="button">Rensa chatten</button>
 <label>Musik under frågorna <select id="sti"><option value="">Frågesport</option><option value="c">Country</option></select></label>
 <h2 style="font-size:24px">Lägg till egen fråga</h2>
 <form id="nf"><input type="text" id="nq" placeholder="Frågan, t.ex. Vart åkte vi i somras?" aria-label="Fråga" maxlength="140" required>
@@ -2544,6 +2555,9 @@ ensam:['Bara {n} hade rätt. Ni andra får skämmas lite.','{n} var ensam om rä
 ledare:['Ny ledare: {n}. Håll i hatten, det blåser på toppen.','{n} tar över ledningen. Avundsjukan syns ända härifrån.','{n} går upp i topp. Nu är alla andra ute efter dig.'],
 allafel:['Alla hade fel. Ska vi byta till memory?','Noll rätt i hela huset. Granen hade gjort bättre ifrån sig.','Ingen kunde den. Vi låtsas att frågan var dålig.'],
 allaratt:['Alla rätt! Antingen är ni smarta eller så fuskar hela bordet.','Full pott för alla. Misstänkt nyktert.','Alla kunde den. Nästa blir svårare, det lovar vi.']};
+// Väntrummet: {n} och {m} = spelare, {f} = figurens smeknamn
+const WAIT=['{n} värmer upp tummen. Det låter värre än det är.','{n} hävdar att hen inte har pluggat. Ingen tror det.','{n} och {m} har redan börjat skylla på varandra.','{n} valde ”{f}”. Vi ställer inga frågor.','Ryktet säger att {n} har läst på hela julen.','{m} tänker titta på {n}s svar. Håll för skärmen.','Oddsen på {n} sjönk just. Någon såg hur snabbt glaset tömdes.','{n} har lovat att vara en god förlorare. Vi återkommer om det.','Domarbordet tar emot mutor i form av snittar.','Påminnelse: det är bara ett spel. Utom för {n}.','{n} undrar om man får googla. Svaret är nej.','Domarens beslut kan överklagas skriftligt efter trettonhelgen.','{n} ser misstänkt självsäker ut.','{m} har redan förberett sin segerdans. {n} har förberett en ursäkt.','Kolla batteriet, kolla glaset, kolla läget.','”{f}” passar dig, {n}. Lite för bra.','{n} är här för priset. Det finns inget pris.','Den som kommer sist diskar. Skojar. Eller?','{n}, sluta hetsa. Vi börjar när värden har fyllt på.','Tips: rätt svar ger fler poäng än fel svar.'];
+const HEJ=['{n} har anlänt som ”{f}”. Göm snittarna!','Välkommen, {n}! Nu blev det genast stökigare.','{n} är här. Då kan festen börja.','Se upp, {n} klev just in med ”{f}”.','{n} hittade hit till slut. Applåd!','Dörren slog igen bakom {n}. Ingen kommer härifrån.'];
 const BROKERS=(new URLSearchParams(location.search).get('mq')||'wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt').split(',');
 const $=s=>document.querySelector(s),M=$('#m'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -2640,7 +2654,7 @@ await new Promise(r=>setTimeout(r,1000));$('#pe').textContent='Fel pinkod. Förs
 
 // ================= VÄRD =================
 function host(){
-let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true,kat:{a:true,t:true,e:true},ant:20},store.get('ny26cfg'));MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
+let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true,chatt:true,kat:{a:true,t:true,e:true},ant:20},store.get('ny26cfg'));MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:CARD,g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
@@ -2679,10 +2693,20 @@ return A}
 const finals=k=>{const R=rank();return R.length>2?R.slice(0,k).map(([id,p])=>[id,p.e,p.n]).sort((a,b)=>a[2].localeCompare(b[2],'sv')):[]};
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
 let L;const connect=()=>{L=link(bases().flatMap(x=>[x+'p/+',x+'s']),(t,d)=>{const q=t.split('/');if(q[2]==='p')hear(q[3],d);else if(!paused&&d.hid&&d.hid!==HID&&d.born>born)yieldTo()})};
+let seenMsg={},lastMsg={},jk=null;
+const joke=(list,id)=>{const P=mix(Object.keys(H.pl)),a=id||P[0],b=P.find(k=>k!==a);if(!a)return;const ok=mix(list).find(t=>(b||!t.includes('{m}'))&&(!jk||t!==jk[2]));if(!ok)return;const p=H.pl[a];
+jk=[p.e,ok.replace(/\{(\w)\}/g,(_,k)=>k==='n'?p.n:k==='m'?H.pl[b].n:FIG[p.e]||''),ok]};
+function talk(id,c){if(!c||typeof c!=='object'||!/^[a-z0-9]{8}$/.test(c.i)||H.ph!=='lobby'||!H.pl[id])return;if(seenMsg[id]===c.i)return;
+const t=String(c.t||'').replace(/\s+/g,' ').trim().slice(0,120);if(t&&cfg.chatt){if(Date.now()-(lastMsg[id]||0)<1200)return;lastMsg[id]=Date.now();H.chat=[...(H.chat||[]),[c.i,id,H.pl[id].n,H.pl[id].e,t]].slice(-30);tone(990,0,.07,.04)}
+seenMsg[id]=c.i;save();side();pub()}
+function side(){const e=$('#side');if(!e)return;const C=cfg.chatt?(H.chat||[]).slice(-6):[];e.hidden=!jk&&!C.length;
+e.innerHTML=(jk?`<p class="jk"><span>${esc(jk[0])}</span>${esc(jk[1])}</p>`:'')+(C.length?'<div class="cl">':'')+C.map(m=>`<button class="msg" data-del="${m[0]}" title="Klicka för att ta bort"><b>${esc(m[3])} ${esc(m[2])}</b> ${esc(m[4])}</button>`).join('')+(C.length?'</div>':'')}
+setInterval(()=>{if(H.ph==='lobby'&&!paused&&Object.keys(H.pl).length){joke(WAIT);side();pub()}},10000);
 const wire=()=>rank().map(([id,p])=>[id,p.n,p.e,p.p,p.d,p.k,p.r||0]);
 let lastPub=0;
 function pub(){if(paused)return;lastPub=Date.now();seq=Math.max(seq+1,Date.now());const q=H.qs[H.i],d={s:seq,hid:HID,born,g:H.g,ph:H.ph,i:H.i,n:H.qs.length,tst:!!H.test,ko:H.ko,pl:wire(),sh:H.sh,dr:!!H.dr};
 if(q&&H.ph==='q')Object.assign(d,{q:q.q,a:q.a,left:Math.max(0,H.dur*1000-(performance.now()-t0)),dur:H.dur,done:Object.keys(H.ans)});
+if(H.ph==='lobby')Object.assign(d,{jk:jk&&jk.slice(0,2),ct:cfg.chatt?1:0,ca:Object.values(seenMsg),chat:cfg.chatt?(H.chat||[]).slice(-20):[]});
 if(q&&H.ph==='rev')Object.assign(d,{q:q.q,a:q.a,c:q.c,f:q.f,kom:H.kom||[],hint:H.hint,fin:H.i+1>=H.qs.length?finals(3):null,mine:Object.fromEntries(Object.entries(H.ans).map(([k,v])=>[k,v.a]))});
 for(const x of bases())L.send(x+'s',d)}
 const save=()=>{if(paused)return;H.at=Date.now();store.set('ny26host',H)};
@@ -2695,8 +2719,9 @@ function allIn(){const on=Object.keys(H.pl).filter(k=>H.pl[k].bot?plan[k]:Date.n
 function hear(id,d){if(paused||!/^[a-z0-9]{10}$/.test(id)||H.ko.includes(id))return;
 seen[id]=Date.now();if(Date.now()-lastPub>1500)pub();
 const n=String(d.n||'').replace(/\s+/g,' ').trim().slice(0,14),e=EMO.includes(d.e)?d.e:EMO[0];
-if(n&&!H.pl[id]){if(Object.keys(H.pl).length>=60)return;H.pl[id]={n,e,p:0,d:0,k:0};tone(660,0,.12);tone(880,.09,.16);save();if(H.ph==='lobby')ppl();else count();pub()}
+if(n&&!H.pl[id]){if(Object.keys(H.pl).length>=60)return;H.pl[id]={n,e,p:0,d:0,k:0};tone(660,0,.12);tone(880,.09,.16);save();if(H.ph==='lobby'){joke(HEJ,id);ppl();side()}else count();pub()}
 else if(n&&(H.pl[id].n!==n||H.pl[id].e!==e)){H.pl[id].n=n;H.pl[id].e=e;if(H.ph==='lobby')ppl()}
+talk(id,d.c);
 if(H.ph==='q'&&H.pl[id]&&d.g===H.g&&d.i===H.i&&!H.ans[id]&&[0,1,2,3].includes(d.a)){
 const el=performance.now()-t0,t=Math.min(el,Math.max(0,Number(d.t)||0,el-4000));
 H.ans[id]={a:d.a,t:Math.min(t,H.dur*1000)};tone(520,0,.06,.04);count();pub();
@@ -2738,9 +2763,9 @@ const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span>
 function draw(){const q=H.qs[H.i],P=H.ph;music({lobby:'lobby',q:'q',end:'end'}[P]||'');
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+CARD,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
-M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><div class="low"><div><p class="lead0">Vem minns året bäst? Skanna koden med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
+M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Skanna koden med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
 <div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${info()} Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
-${ok?`<div class="qr">${sq}</div>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();
+${ok?`<div class="qr">${sq}</div>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();side();
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
 else if(P==='get')M.innerHTML=`<div class="mid"><p style="font-size:clamp(20px,2.6vw,36px)">${H.test?'Testspel, fråga':'Fråga'} ${H.i+1} av ${H.qs.length}</p><div class="big">3</div></div>`;
 else if(P==='q'||P==='rev'){const r=P==='rev',cnt=[0,1,2,3].map(k=>Object.values(H.ans).filter(a=>a.a===k).length);
@@ -2750,13 +2775,14 @@ else{const pod=P==='pod';M.innerHTML=stage(wire(),{pod,sh:H.sh,dr:H.dr,tst:H.tes
 const lobby=()=>{stop();noBots();H.ph='lobby';H.g=Date.now();H.ans={};for(const p of Object.values(H.pl))p.p=p.d=p.k=p.w=p.r=0;save();draw();pub()};
 let arm=0;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wakeAudio();const k=b.dataset.ko;
-if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);save();ppl();pub()}
+if(k&&H.pl[k]){delete H.pl[k];H.ko.push(k);H.chat=(H.chat||[]).filter(m=>m[1]!==k);save();ppl();side();pub()}
+if(b.dataset.del){H.chat=(H.chat||[]).filter(m=>m[0]!==b.dataset.del);save();side();pub()}
 ({go:()=>start(),tt:()=>start(true),rv:()=>H.ph==='q'&&reveal(),nx:next,ag:lobby,hp:()=>H.ph==='pod'&&end(),st(){qlist();$('#dlg').showModal()},mu(){mute=!mute;store.set('ny26mute',mute);b.textContent=mute?'Ljud på':'Ljud av'},
 qt(){if(arm)lobby();else{arm=1;b.textContent='Tryck igen för att avsluta';setTimeout(()=>{arm=0;if(b.isConnected)b.textContent='Avsluta spelet'},3000)}},
 cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textContent='Länken är kopierad',()=>{})}})[b.id]?.()});
 addEventListener('keydown',e=>{if(paused||$('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
 const sums=()=>{for(const k in KAT){const e=$('#k_'+k);e.checked=!!cfg.kat[k];e.nextElementSibling.textContent=`${KAT[k]} (${act(k).length})`}$('#inf').textContent=info();$('#qc').textContent=`(${act().length} att välja bland)`};
-function qlist(){$('#dur').value=cfg.dur;$('#ant').value=cfg.ant;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#sti').value=stil;sums();let last='';
+function qlist(){$('#dur').value=cfg.dur;$('#ant').value=cfg.ant;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#cht').checked=cfg.chatt;$('#sti').value=stil;sums();let last='';
 $('#ql').innerHTML=pool().map(([k,q],i)=>{if(!cfg.kat[k])return'';const h=k!==last?`<li style="border:0"><h3>${KAT[k]}</h3></li>`:'';last=k;return h+`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${k==='e'?`<button data-del="${i-QUESTIONS.length-ODD.length}">Ta bort</button>`:''}</li>`}).join('')}
 for(const k in KAT)$('#k_'+k).onchange=e=>{cfg.kat={...cfg.kat,[k]:e.target.checked};saveCfg();qlist()};
 $('#ant').onchange=e=>{cfg.ant=+e.target.value;saveCfg();sums()};
@@ -2764,6 +2790,8 @@ $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][1][0];cfg.off=cfg.off.f
 $('#ql').onclick=e=>{const d=e.target.dataset.del;if(d!=null){cfg.own.splice(d,1);saveCfg();qlist()}};
 $('#dur').onchange=e=>{cfg.dur=+e.target.value;saveCfg();sums()};$('#shuf').onchange=e=>{cfg.shuf=e.target.checked;saveCfg()};
 $('#sti').onchange=e=>{stil=cfg.stil=e.target.value;saveCfg();loadMusic()};
+$('#cht').onchange=e=>{cfg.chatt=e.target.checked;saveCfg();side();pub()};
+$('#cr').onclick=e=>{H.chat=[];save();side();pub();e.target.textContent='Chatten är tömd';setTimeout(()=>e.target.textContent='Rensa chatten',2000)};
 $('#mus').onchange=e=>{MU.on=cfg.mus=e.target.checked;saveCfg()};
 $('#nf').onsubmit=e=>{e.preventDefault();cfg.own.push([...['nq','n0','n1','n2','n3'].map(k=>$('#'+k).value.trim()),'']);cfg.kat={...cfg.kat,e:true};saveCfg();e.target.reset();qlist();$('#nq').focus()};
 $('#lk').onclick=()=>{store.set('ny26pin',null);location.reload()};
@@ -2774,11 +2802,12 @@ loadMusic();connect();save();if(H.ph==='pod')H.ph='end',H.sh=0;if(H.ph==='get')r
 function player(room){
 const base='nyar2026/'+room+'/',me=store.get('ny26me_'+room)||{id:rnd(10),n:'',e:''};if(!FIG[me.e])me.e=EMO[Math.random()*EMO.length|0];store.set('ny26me_'+room,me);
 let S=null,at=0,key='',qk='',end=0,qt=0,pick=null,sentAt=0,joined=!!me.n,since=Date.now();
-const L=link(base+'s',(t,d)=>{if(!(d.s>(S?.s||0))||!Array.isArray(d.pl))return;S=d;at=Date.now();
+const L=link(base+'s',(t,d)=>{if(!(d.s>(S?.s||0))||!Array.isArray(d.pl))return;S=d;at=Date.now();if(d.ph!=='lobby')ut=[];else if(Array.isArray(d.ca))ut=ut.filter(m=>!d.ca.includes(m.i));
 if(d.ph==='q'){const k=d.g+'/'+d.i,n=performance.now();if(k!==qk){qk=k;qt=n-(d.dur*1000-d.left);end=n+d.left;pick=null;navigator.vibrate?.(60)}else end=Math.min(end,n+d.left)}
 draw()});
-const say=()=>{if(!joined)return;const m={n:me.n,e:me.e};if(pick&&S?.ph==='q'&&pick.k===qk)Object.assign(m,{g:S.g,i:S.i,a:pick.a,t:pick.t});L.send(base+'p/'+me.id,m);sentAt=Date.now()};
-setInterval(()=>{const need=joined&&S&&(!S.pl.some(p=>p[0]===me.id)||(S.ph==='q'&&pick&&!S.done?.includes(me.id)));if(Date.now()-sentAt>(need||!S?900:4500))say();
+let ut=[];
+const say=()=>{if(!joined)return;const m={n:me.n,e:me.e};if(ut[0]&&S?.ph==='lobby')m.c=ut[0];if(pick&&S?.ph==='q'&&pick.k===qk)Object.assign(m,{g:S.g,i:S.i,a:pick.a,t:pick.t});L.send(base+'p/'+me.id,m);sentAt=Date.now()};
+setInterval(()=>{const need=joined&&S&&(!S.pl.some(p=>p[0]===me.id)||(S.ph==='q'&&pick&&!S.done?.includes(me.id))||(S.ph==='lobby'&&ut.length));if(Date.now()-sentAt>(need||!S?900:4500))say();
 if(joined&&at&&Date.now()-at>9000&&L.up()){$('#net').hidden=false;$('#net').textContent='Väntar på värdskärmen …'}else if(L.up())$('#net').hidden=true;draw()},500);
 setInterval(()=>{const b=$('.bar i');if(b&&S?.ph==='q')b.style.transform=`scaleX(${Math.max(0,end-performance.now())/(S.dur*1000)})`},80);
 document.addEventListener('visibilitychange',()=>!document.hidden&&say());
@@ -2789,12 +2818,13 @@ const mid=h=>M.innerHTML=`${FOTO}<div class="mid join">${h}</div>`;
 const pos=p=>1+S.pl.filter(o=>o[3]>p[3]).length;
 function draw(){if(!joined){if(key!=='form'){key='form';form()}return}
 const ko=S?.ko?.includes(me.id),ix=S?S.pl.findIndex(p=>p[0]===me.id):-1,my=S?.pl[ix],ph=ko?'ko':!S||!my?'wait':S.ph,out=ph==='q'&&performance.now()>end;
-const late=ph==='wait'&&Date.now()-since>8000?(L.up()?1:2):0,k=[ph,late,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='lobby'&&S.pl.length,ph==='rev'&&my[3],ph==='pod'&&S.sh+'/'+S.dr].join();if(k===key)return;key=k;
+const late=ph==='wait'&&Date.now()-since>8000?(L.up()?1:2):0,k=[ph,late,S?.g,S?.i,pick?.k===qk&&pick?.a,out,ph==='rev'&&my[3],ph==='pod'&&S.sh+'/'+S.dr].join();if(k===key){if(ph==='lobby')room2();return}key=k;
 const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
 if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Värden tog bort dig, men du kan gå med på nytt.</p><button class="go" id="re">Gå med igen</button>');
 else if(late)mid(`${hi}<h2 style="font-size:30px">${late===1?'Spelet är inte igång än':'Ingen kontakt med nätet'}</h2><p>${late===1?'Det startar när värdskärmen är öppen.':'Kontrollera wifi eller mobildata.'}</p><p class="soft">Låt sidan vara öppen, så kommer du med automatiskt.</p><button id="rl">Försök igen</button>`);
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2>`);
-else if(ph==='lobby')mid(`${hi}<h2 style="font-size:36px">Du är med, ${esc(me.n)}!</h2><p style="color:var(--gold);font-weight:600">${FIG[me.e]||''}</p><p>${S.pl.length} ${S.pl.length===1?'spelare':'spelare'} hittills. Spelet startar snart.</p><button id="ch">Byt namn</button>`);
+else if(ph==='lobby'){M.innerHTML=`${FOTO}<div class="ph join wait"><div class="top"><div class="grow"><h2>${me.e} Du är med, ${esc(me.n)}!</h2><p class="soft" id="wn"></p></div><button id="ch">Byt namn</button></div><p class="jk" id="wj" aria-live="polite" hidden></p><div class="wp" id="wp"></div><section id="wc" hidden><div id="wl" role="log" aria-label="Chatt"></div><form id="wf"><input type="text" id="wt" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Skriv något till de andra" aria-label="Meddelande"><button class="go">Skicka</button></form></section></div>`;
+$('#wf').onsubmit=e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t||ut.length>2)return;ut.push({i:rnd(8),t});$('#wt').value='';say();room2()};old={};room2()}
 else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
 else if(ph==='q'){if(pick?.k===qk)mid(`${hi}<h2 style="font-size:36px">Svaret är inne</h2><p>Du valde ${esc(S.a[pick.a])}.</p>`);
 else if(out)mid('<h2 style="font-size:40px">Tiden är ute</h2>');
@@ -2806,6 +2836,16 @@ const own=ix>=S.sh&&ix<3?`Du kom på plats ${pos(my)}!`:ix>2?'Din placering visa
 M.innerHTML=`<div class="ph">${stage(S.pl,{pod:true,sh:Number(S.sh)||0,dr:S.dr,own:`<p class="own">${own}</p>`})}</div>`}
 else if(ph==='end'){party(ix<3?10:5);navigator.vibrate?.(ix===0?[100,60,100,60,250]:80);
 M.innerHTML=`<div class="ph">${stage(S.pl,{pod:false,tst:S.tst,me:me.id,own:`<p class="own">${pos(my)===1?'Du vann':`Du kom på plats ${pos(my)}`} med ${my[3]} poäng. Gott nytt år, ${esc(me.n)}!</p>`})}</div>`}}
+let old={};
+addEventListener('resize',()=>{const e=$('#wl');if(e)e.scrollTop=e.scrollHeight});
+// Uppdaterar bara det som ändrats, så att texten man skriver ligger kvar
+function room2(){const put=(id,h,f)=>{if(old[id]===h)return;old[id]=h;f($('#'+id),h)},html=(e,h)=>e.innerHTML=h;
+put('wn',`${S.pl.length===1?'Du är först på plats':S.pl.length+' spelare är här'}. Spelet startar snart.`,(e,h)=>e.textContent=h);
+put('wj',Array.isArray(S.jk)?`<span>${esc(S.jk[0])}</span>${esc(String(S.jk[1]).slice(0,160))}`:'',(e,h)=>{e.hidden=!h;e.innerHTML=h});
+put('wp',S.pl.map(p=>`<span class="${p[0]===me.id?'me':''}">${fig(p[2])} ${esc(p[1])}</span>`).join(''),html);
+put('wc',S.ct?'1':'',(e,h)=>e.hidden=!h);
+const C=Array.isArray(S.chat)?S.chat:[];
+put('wl',(C.length||ut.length?'':'<p class="soft">Ingen har skrivit något än. Våga vara först!</p>')+C.map(m=>`<p class="msg ${m[1]===me.id?'mine':''}"><b>${fig(m[3])} ${esc(m[2])}</b> ${esc(String(m[4]).slice(0,120))}</p>`).join('')+ut.map(m=>`<p class="msg mine wt"><b>${me.e} ${esc(me.n)}</b> ${esc(m.t)}</p>`).join(''),(e,h)=>{e.innerHTML=h;e.scrollTop=e.scrollHeight})}
 const list=(ix,n)=>`<div class="lead">${S.pl.map((p,i)=>i<n||i===ix?`<div class="${i===ix?'me':''}">${pos(p)}. ${EMO.includes(p[2])?p[2]:''} ${esc(p[1])} ${S.ph==='rev'?move(pos(p),p[6]):''}<b>${Number(p[3])||0}</b></div>`:'').join('')}</div>`;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rl')location.reload();
 if(b.id==='ch'){joined=false;draw()}
