@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.22.0
+  Version:    1.24.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.24.0 2026-12-29  Stressmusiken kommer de sista 5 sekunderna. 15 sekunder per fråga är förval.
+  1.23.0 2026-12-29  Ny kategori: Snackisar 22-30 (24 frågor). De utländska udda frågorna tillbaka, men två av tre blir svenska.
   1.22.0 2026-12-29  Udda och tokigt är nu mest svenskt (19 av 24). Alla frågor om skämtpriset för forskning borttagna.
   1.21.1 2026-12-29  Namnet ändrat till Nyårsspelet i Lundby 2027, som på kortet.
   1.21.0 2026-12-29  Liten QR-kod på värdskärmen som förstoras vid klick. Mer plats för chatten.
@@ -140,7 +142,7 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 <dialog id="qd" aria-label="QR-kod till spelet"><div id="qb"></div><p>Skanna med mobilkameran</p><p id="qu"></p><button id="qx" class="go">Stäng</button></dialog>
 <dialog id="dlg" aria-labelledby="dh"><div class="set">
 <div class="top"><h2 id="dh">Inställningar</h2><button id="dx">Klar</button></div>
-<fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="padding:0">Kategorier, välj flera för att blanda</legend><label class="row"><input type="checkbox" id="k_a" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_t" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_e" class="ck"> <span></span></label></fieldset>
+<fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="padding:0">Kategorier, välj flera för att blanda</legend><label class="row"><input type="checkbox" id="k_a" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_t" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_u" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_e" class="ck"> <span></span></label></fieldset>
 <label>Antal frågor totalt <select id="ant"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="0">Alla valda</option></select></label>
 <p class="soft" id="inf" role="status"></p>
 <label>Tid per fråga <select id="dur"><option value="15">15 sekunder</option><option value="20">20 sekunder</option><option value="30">30 sekunder</option><option value="45">45 sekunder</option></select></label>
@@ -2515,12 +2517,54 @@ const ODD=[
 ["Vilka dök upp vid en skola i Järfälla i januari?","Fyra vildsvin","Tre pingviner","En förrymd struts","Två älgar","Hon som filmade blev chockad. Vildsvinen blev också rädda och sprang ner i diket."],
 ["Vilket djur var på rymmen i Molkom i år, enligt ett aprilskämt?","En känguru","En krokodil","En isbjörn","En dromedar","Den som gav sig ut och letade kunde ta det lugnt."],
 ["Vilken jättelik sak i Avesta finns med i nya Guinness rekordbok?","En dalahäst","En ostkaka","En snusdosa","En träsko","Den är världens största dalahästskulptur."],
-["Vad gjorde guldfisken Blub för att hamna i Guinness rekordbok?","Körde bil","Åkte skateboard","Spelade piano","Simmade baklänges","Bilen styrdes av fiskens rörelser. Han kom drygt 12 meter på en minut."],
 ["Vad dök upp i en rondell i Västerås i januari 2026?","En jättelik penis","En uppblåsbar gurka","En guldmålad toalett","En fem meter hög kebab","Den var tillfällig, men syntes tydligt."],
+["Vad körde en nederländsk tv-värd i över 110 km/h och slog världsrekord?","En motordriven träsko","Ett motordrivet badkar","En motordriven ost","En motordriven gungstol","Rekordet togs av Klaas van Kruistum. Byggaren har tidigare gjort världens snabbaste trädgårdsskjul."],
+["Vad gjorde guldfisken Blub för att hamna i Guinness rekordbok?","Körde bil","Åkte skateboard","Spelade piano","Simmade baklänges","Bilen styrdes av fiskens rörelser. Han kom drygt 12 meter på en minut."],
+["Vad byggde en tysk av 65 000 legobitar i år?","En jättekorv","En toalettstol","Sin svärmor","En ölsejdel","Bratwursten blev omkring två meter lång. Världsrekord, förstås."],
+["Hur många ballonger drog en österrikare in genom näsan och ut genom munnen på en minut?","10","2","4","25","De var inte uppblåsta. Prova inte hemma, och särskilt inte vid bordet."],
+["Vilka invaderade en matbutik i tyska Burgsinn i år?","50 får","50 vildsvin","50 nudister","50 höns","De välte varor i gångarna medan personalen försökte få ut dem."],
+["Vilket djurs fylla i en spritbutik hade i november dragit in 290 000 dollar till ett djurhem?","En tvättbjörn","En räv","En gås","En igelkott","Den däckade på butikens toalett i Virginia, och i år har souvenirerna sålt som smör."],
 ["Vad fick läkare i Toulouse plocka ut ur en patients ändtarm?","En granat från första världskriget","En baguette","Ett litet Eiffeltorn","En champagneflaska","Patienten sökte vård i år med ”extremt obehag”. Det kan man förstå."],
 ["Vad letade en man i Kansas City efter när han fastnade i tanken på en bajamaja?","Sin läsk","Sin vigselring","Sina löständer","Sin bilnyckel","Han satt fast i flera timmar innan brandmän klippte loss honom. Drycken var en Mountain Dew."],
 ["Varför stämde en tysk turist en restaurang i New York på 100 000 dollar?","Salsan var för stark","Ölet var för varmt","Korven var för kort","Kyparen skrattade åt honom","Det var den gröna salsan som fick honom att koka över."],
-["Vad stal en björn i Kalifornien på Nalle Puhs 100-årsdag?","Honung","En röd tröja","En ballong","En låda öl","Jubileet inföll i oktober. Bättre kunde han inte ha firat."]
+["Vad hittades instoppat i strumpor på en flygplats i Peru?","3 000 tarantler","200 levande räkor","40 marsvin","500 papegojägg","Tre resenärer greps i november, misstänkta för djursmuggling."],
+["Vad försökte över 250 personer göra med jätteskulpturen ”Bönan” i Chicago?","Flytta den lite åt vänster","Äta upp den","Krama den i ett dygn","Rulla ner den i sjön","De ville flytta den sju tum, knappt två decimeter. Bara för att."],
+["Vad kom rullande på två elsparkcyklar i Charlotte i USA?","En soffa","Ett badkar","En julgran","En häst","Polisen delade bilden och passade på att påminna om trafiksäkerhet."],
+["Vad stal en björn i Kalifornien på Nalle Puhs 100-årsdag?","Honung","En röd tröja","En ballong","En låda öl","Jubileet inföll i oktober. Bättre kunde han inte ha firat."],
+["Vilken känd tv-bil gav ett museum i Illinois en fartbot från Brooklyn?","KITT från Knight Rider","Batmobilen","Bilen i Dukes of Hazzard","Scooby-Doos skåpbil","En liknande bil med samma skylt hade fastnat i en fartkamera."],
+["Vad tävlade man i när ett japanskt madrassföretag delade ut över två miljoner yen?","Att sova","Att snarka","Att bädda","Kuddkrig","Vinnaren fick ungefär 14 000 dollar. Bästa jobbet någonsin."],
+["Vad har forskare hittat ett 295 miljoner år gammalt avtryck av?","Ett rumphål","En kyss","En navel","En finne","Det tillhörde ett kräldjur som satte sig i lera, och kan vara världens äldsta."],
+["Vem utsågs till hedersmarskalk för en julparad i Tennessee?","En stekt korvmacka","En get med hatt","Tomtens svärmor","En snögubbe","Mackan är en lokal favorit i byn Leiper’s Fork utanför Nashville."],
+["Vart ledde ett felaktigt telefonnummer i en myndighetsvarning i Maryland?","Till en sexlinje","Till en pizzeria","Till en spådam","Till Vita huset","Det var under Thanksgiving, och resenärerna fick inte den hjälp de väntat sig."],
+["Vad eldade hundratals upp i Annapolis för att fira att våren kommit?","Sina strumpor","Sina räkningar","Sina kalsonger","Sina julgranar","Vinterstrumporna behövs inte längre när båtsäsongen börjar."]
+];
+const ODD_SE=19;                       // så många först i ODD är svenska, de prioriteras vid lottningen
+// ---------- Snackisar för 22-30 ----------
+const UNG=[
+["Vilken låt var mest spelad i Sverige på Spotify 2026?","Lush Life","My System","Midnight Sun","Man I Need","Zara Larssons låt är elva år gammal. 2026 var tydligen det nya 2016."],
+["Vilken artist var mest spelad i Sverige på Spotify 2026?","Drake","Zara Larsson","Veronica Maggio","Taylor Swift","Han släppte tre album på samma dag. Veronica Maggio var största svenska artist."],
+["Vad betyder nyordet ”mogga”?","Att överglänsa någon","Att somna på bussen","Att ljuga om sin ålder","Att äta pizza till frukost","Det finns med på Språkrådets nyordslista för 2026."],
+["Vad är ett ”swag-gap”?","Skillnad i utstrålning i ett par","Hålen i ett par jeans","Pausen mellan två fester","Åldersskillnaden i ett par","Titta inte på din partner nu."],
+["Vad gör man om man ”larpar”, enligt nyordslistan?","Framställer sig som något man inte är","Festar ensam hemma","Scrollar hela natten","Kommer för sent med flit","Som att skriva entreprenör i bion."],
+["Vad betyder ”skavmaxa”?","Att söka upp det obekväma","Att köpa för små skor","Att klaga på allt","Att dansa barfota","Till exempel att ringa i stället för att messa."],
+["Vad är ube, som tog sig in på nyordslistan?","En lila jamsrot","Ett proteinpulver","En ny taxiapp","En koreansk dans","Den är milt söt, och ordet kommer från Filippinerna."],
+["Vilka vann Love Island Sverige 2026?","Elin och Charlie","Filiz och Sky","Malak och Léon","Ingen, finalen ställdes in","De fick 500 000 kronor. Tittarna avgjorde."],
+["Vilka var deltagarna i succén ”Fruit Love Island” på Tiktok?","AI-gjorda frukter","Fruktodlare","Kändisar i fruktdräkt","Veganer","Över 300 miljoner visningar på nio dagar. Sedan tog det tvärt slut."],
+["Vilket år skulle 2026 vara ”det nya”, enligt Tiktok?","2016","2006","1999","2020","Tillbaka kom Snapchats hundfilter, tajta jeans och gamla memes."],
+["Vad gjorde norska fans på VM så att det blev en viral trend?","Rodde i takt","Åkte längdskidor","Kastade brunost","Sov på läktaren","The Viking Row spred sig till rulltrappor och stränder."],
+["Vad spelade Justin Bieber sina gamla låtar från på Coachella?","En laptop","Ett kassettband","En iPod från 2009","Publikens mobiler","Det blev en resa tillbaka till Youtube-tiden, med ”Baby” och allt."],
+["Vem var huvudakt första kvällen på Coachella och fick med sig Madonna helgen efter?","Sabrina Carpenter","Karol G","Dua Lipa","Olivia Rodrigo","Festivalen hölls för 25:e gången."],
+["Vilken serie kom tillbaka i april efter fyra års uppehåll?","Euphoria","Bridgerton","Succession","Sex Education","Tredje säsongen började med ett hopp framåt i tiden."],
+["Vad väntade fansen förgäves på den 7 januari?","Ett hemligt slut på Stranger Things","Ett nytt album av Rihanna","En ny säsong av Friends","GTA 6","Teorin kallades Conformity Gate. Det blev inget."],
+["Hur mycket sålde GTA 6 för det första dygnet?","3,8 miljarder dollar","380 miljoner dollar","38 miljoner dollar","38 miljarder dollar","Spelet blev också Game of the Year på The Game Awards."],
+["Vilken låt blev den första K-poplåten att vinna en Oscar?","Golden","Dynamite","APT.","Gangnam Style","Den är från filmen KPop Demon Hunters."],
+["Vilken sport spelar rivalerna i succéserien Heated Rivalry?","Ishockey","Fotboll","Tennis","Curling","Den kanadensiska romansen blev en av årets mest sökta serier på Google i USA."],
+["Vilket kändispar gifte sig i smyg i mars?","Zendaya och Tom Holland","Dua Lipa och Callum Turner","Miley Cyrus och Maxx Morando","Taylor Swift och Travis Kelce","De andra tre paren gifte sig också i år, men inte lika tyst."],
+["Vilket ord utsåg Oxford till årets ord 2026?","Slopaganda","Mogging","Maxxing","Human","Slop plus propaganda, alltså AI-gjord skräppropaganda."],
+["Vad gör människorna på sajten ”Your AI Slop Bores Me”?","Låtsas vara chattbotar","Betygsätter katter","Säljer sina ex saker","Tittar på färg som torkar","En protest mot AI-innehåll, där riktiga människor svarar på frågorna."],
+["Vad hör många engelsktalande i den tyska låten ”Du bist gut genug”?","Doobie scoot canoe","Do bees cook noodles","Dusty boots in June","Too big, good nougat","Titeln betyder ”du är bra nog”."],
+["Vilket klockmärkes samarbete med Audemars Piguet orsakade kaos i butikerna?","Swatch","Casio","Rolex","Daniel Wellington","Flera butiker fick stänga på släppdagen i maj."],
+["Vad försökte alla krossa i ett beroendeframkallande Tiktokfilter?","En mygga","En vattenmelon","En spindel","Sin mobil","Sommarens mest onödiga träningsform."]
 ];
 // ---------- Testspel: helt andra frågor ----------
 const TESTQ=[
@@ -2604,6 +2648,7 @@ function tone(f,t=0,d=.15,g=.08){if(mute||!ac)return;const o=ac.createOscillator
 const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompressor();out.connect(ac.destination)}ac.resume();unpack()}catch{}};
 // Inspelad musik: slingorna (f1-f5) har 0,5 s marginal på var sida, spurterna (s1-s5) är exakt 10 s.
 let song=1,songs=[];const nextSong=()=>{if(!songs.length){songs=mix([1,2,3,4,5]);if(songs[4]===song)songs.reverse()}song=songs.pop()};
+const SPURT=5;                         // så många sekunder före noll börjar stressmusiken (högst 10)
 const AU={raw:{},buf:{},len:{lobby:36.923077,f1:16,f2:17.777778,f3:14.545455,f4:16,f5:14.545455,cf1:14.545455,cf2:16,cf3:13.333333,cf4:16,cf5:14.545455,final:30.476190}},ask4={};
 let stil='';                         // '' = frågesport (f1, s1 ...), 'c' = country (cf1, cs1 ...)
 const TRK=()=>['lobby','slut','fanfar','final','virvel','storvirvel',...[1,2,3,4,5].flatMap(n=>[stil+'f'+n,stil+'s'+n])];
@@ -2614,7 +2659,7 @@ function sting(n){if(mute||!ac||!AU.buf[n])return false;const s=ac.createBufferS
 function play(n,t,off,loop,dest){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=AU.buf[n];if(loop){s.loop=true;s.loopStart=.5;s.loopEnd=.5+AU.len[n]}s.connect(g).connect(dest);s.start(t,off);MU.src.push(s);return g}
 function band(){const t=ac.currentTime+.03,m=MU.mode;MU.bus=ac.createGain();MU.bus.gain.value=mute||!MU.on?0:1;MU.bus.connect(out);MU.src=[];
 if(m!=='q')return play(m==='end'?'final':'lobby',t,.5,true,MU.bus);
-const l=MU.left-.03;if(l>10){const g=play(stil+'f'+song,t,.5,true,MU.bus),x=t+l-10;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);play(stil+'s'+song,x,0,false,MU.bus)}else if(l>.3)play(stil+'s'+song,t,10-l,false,MU.bus)}
+const l=MU.left-.03;if(l>SPURT){const g=play(stil+'f'+song,t,.5,true,MU.bus),x=t+l-SPURT;g.gain.setValueAtTime(1,x-.03);g.gain.linearRampToValueAtTime(0,x+.12);MU.src[0].stop(x+.2);const h=play(stil+'s'+song,x,10-SPURT,false,MU.bus);h.gain.setValueAtTime(0,t);h.gain.setValueAtTime(0,x);h.gain.linearRampToValueAtTime(1.1,x+.03)}else if(l>.3)play(stil+'s'+song,t,10-l,false,MU.bus)}
 // Musiken spelas live av webbläsaren (egen slinga, inga ljudfiler). left = sekunder kvar av frågan.
 const MU={src:null,mode:'',step:0,next:0,left:99,on:true,bus:null,hiss:null};
 const hz=n=>440*2**((n-69)/12);
@@ -2624,7 +2669,7 @@ const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();n.bu
 const kick=(at,g)=>note(55,at,.16,g,'sine',28);
 function music(mode){if(MU.mode===mode)return;MU.mode=mode;MU.step=0;MU.left=99;if(MU.bus){const b=MU.bus,q=MU.src;b.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{q?.forEach(s=>{try{s.stop()}catch{}});b.disconnect()},600);MU.bus=MU.src=null}}
 function beat(m,k,at){const bar=(k>>4)%4,i=k%16;
-if(m==='q'){const c=[[45,60,64,69],[41,60,65,69],[38,57,62,65],[40,59,64,68]][bar],hot=MU.left<=10,end=MU.left<=5;
+if(m==='q'){const c=[[45,60,64,69],[41,60,65,69],[38,57,62,65],[40,59,64,68]][bar],hot=MU.left<=5,end=MU.left<=5;
 if(i%2===0)note(c[0]+(i%4===2?12:0),at,.17,hot?.15:.12,'triangle');
 if(i%4===0){hat(at,.05);if(hot||i%8===0)kick(at,hot?.34:.2)}else if(hot&&i%2===0)hat(at,.04);
 note(c[1+[0,1,2,1,0,2,1,2][i%8]]+(end?12:0),at,.12,hot?.045:.028,'square');
@@ -2638,7 +2683,7 @@ if(MU.src){MU.bus.gain.setTargetAtTime(quiet?0:1,now,.05);return}
 if(tuned()){if(MU.mode==='q'&&MU.left===99)return;if(!MU.bus){band();return}if(MU.mode!=='q'){const m=MU.mode;music('');MU.mode=m;band();return}}
 if(!MU.bus){MU.bus=ac.createGain();MU.bus.connect(out);MU.next=now+.08}MU.bus.gain.setTargetAtTime(quiet?0:1.4,now,.05);if(MU.next<now)MU.next=now+.05;
 while(MU.next<now+.2){if(!quiet)beat(MU.mode,MU.step,MU.next);MU.step++;
-const bpm=MU.mode==='q'?(MU.left>10?104:104+(10-Math.max(0,MU.left))*8):MU.mode==='end'?126:100;MU.next+=15/bpm}},60);
+const bpm=MU.mode==='q'?(MU.left>5?104:104+(5-Math.max(0,MU.left))*16):MU.mode==='end'?126:100;MU.next+=15/bpm}},60);
 const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',awake);
 // ---------- Nät: samma meddelande via båda mäklarna, dubbletter ignoreras ----------
 function link(subs,on){const cs=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'ny26'+rnd(12),reconnectPeriod:1500,connectTimeout:8000,keepalive:20,clean:true});
@@ -2659,7 +2704,7 @@ await new Promise(r=>setTimeout(r,1000));$('#pe').textContent='Fel pinkod. Förs
 
 // ================= VÄRD =================
 function host(){
-let cfg=Object.assign({dur:20,shuf:false,off:[],own:[],mus:true,chatt:true,kat:{a:true,t:true,e:true},ant:20},store.get('ny26cfg'));MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
+let cfg=Object.assign({dur:15,shuf:false,off:[],own:[],mus:true,chatt:true,kat:{a:true,t:true,u:true,e:true},ant:20},store.get('ny26cfg'));cfg.kat={a:true,t:true,u:true,e:true,...cfg.kat};if(!cfg.v15){cfg.dur=15;cfg.v15=1;store.set('ny26cfg',cfg)}MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:CARD,g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
@@ -2668,13 +2713,15 @@ let t0=0,seq=0,tick,tm=[],seen={};
 const HID=rnd(12),born=Date.now();let paused=false;
 const bases=()=>[...new Set([CARD,H.room])].map(x=>'nyar2026/'+x+'/');   // äldre länkar från samma dator fungerar också
 function yieldTo(){paused=true;stop();music('');M.innerHTML=`${FOTO}<div class="mid join"><h2 style="font-size:32px">Spelet styrs från en annan skärm</h2><p>Bara en värdskärm kan vara igång åt gången.</p><button class="go" id="tk">Ta över här</button></div>`;$('#tk').onclick=()=>location.reload()}
-const KAT={a:'Årets händelser',t:'Udda och tokigt 2026',e:'Egna frågor'};
-const pool=()=>[...QUESTIONS.map(q=>['a',q]),...ODD.map(q=>['t',q]),...cfg.own.map(q=>['e',q])];
+const KAT={a:'Årets händelser',t:'Udda och tokigt 2026',u:'Snackisar 22–30',e:'Egna frågor'};
+const pool=()=>[...QUESTIONS.map(q=>['a',q]),...ODD.map(q=>['t',q]),...UNG.map(q=>['u',q]),...cfg.own.map(q=>['e',q])];
 const act=k=>pool().filter(([c,q])=>(k?c===k:cfg.kat[c])&&!cfg.off.includes(q[0]));
 const antal=()=>Math.min(cfg.ant||999,act().length);
 // Egna frågor går först in, resten delas lika mellan valda kategorier. Frågor från förra omgången väljs sist.
-function pick(){const n=antal(),used=store.get('ny26used')||[],fresh=k=>cfg.kat[k]?mix(act(k)).sort((x,y)=>used.lastIndexOf(x[1][0])-used.lastIndexOf(y[1][0])):[];
-const G=[fresh('a'),fresh('t')];let o=fresh('e').slice(0,n);while(o.length<n){const g=G.shift();if(g.length)o.push(g.shift());G.push(g)}
+function pick(){const n=antal(),used=store.get('ny26used')||[],se=new Set(ODD.slice(0,ODD_SE).map(q=>q[0])),
+blanda=l=>{const A=l.filter(x=>se.has(x[1][0])),B=l.filter(x=>!se.has(x[1][0])),o=[];while(A.length||B.length)o.push(...A.splice(0,2),...B.splice(0,1));return o},
+fresh=k=>cfg.kat[k]?(k==='t'?blanda(mix(act(k))):mix(act(k))).sort((x,y)=>used.lastIndexOf(x[1][0])-used.lastIndexOf(y[1][0])):[];
+const G=[fresh('a'),fresh('t'),fresh('u')];let o=fresh('e').slice(0,n);while(o.length<n){const g=G.shift();if(g.length)o.push(g.shift());G.push(g)}
 store.set('ny26used',[...used,...o.map(x=>x[1][0])].slice(-200));
 const P=pool().map(x=>x[1][0]);return cfg.shuf||new Set(o.map(x=>x[0])).size>1?mix(o).map(x=>x[1]):o.map(x=>x[1]).sort((x,y)=>P.indexOf(x[0])-P.indexOf(y[0]))}
 const info=()=>{const n=antal(),k=Object.keys(KAT).filter(k=>cfg.kat[k]&&act(k).length).map(k=>KAT[k]);return n?`${n} frågor från ${k.join(' + ')}, ${cfg.dur} sekunder per fråga, cirka ${Math.max(1,Math.round(n*(cfg.dur*.7+18)/60))} minuter.`:'Inga frågor valda. Välj minst en kategori i inställningarna.'};
@@ -2788,7 +2835,7 @@ cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textConten
 addEventListener('keydown',e=>{if(paused||$('#dlg').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
 const sums=()=>{for(const k in KAT){const e=$('#k_'+k);e.checked=!!cfg.kat[k];e.nextElementSibling.textContent=`${KAT[k]} (${act(k).length})`}$('#inf').textContent=info();$('#qc').textContent=`(${act().length} att välja bland)`};
 function qlist(){$('#dur').value=cfg.dur;$('#ant').value=cfg.ant;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#cht').checked=cfg.chatt;$('#sti').value=stil;sums();let last='';
-$('#ql').innerHTML=pool().map(([k,q],i)=>{if(!cfg.kat[k])return'';const h=k!==last?`<li style="border:0"><h3>${KAT[k]}</h3></li>`:'';last=k;return h+`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${k==='e'?`<button data-del="${i-QUESTIONS.length-ODD.length}">Ta bort</button>`:''}</li>`}).join('')}
+$('#ql').innerHTML=pool().map(([k,q],i)=>{if(!cfg.kat[k])return'';const h=k!==last?`<li style="border:0"><h3>${KAT[k]}</h3></li>`:'';last=k;return h+`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${k==='e'?`<button data-del="${i-QUESTIONS.length-ODD.length-UNG.length}">Ta bort</button>`:''}</li>`}).join('')}
 for(const k in KAT)$('#k_'+k).onchange=e=>{cfg.kat={...cfg.kat,[k]:e.target.checked};saveCfg();qlist()};
 $('#ant').onchange=e=>{cfg.ant=+e.target.value;saveCfg();sums()};
 $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][1][0];cfg.off=cfg.off.filter(x=>x!==q);if(!e.target.checked)cfg.off.push(q);saveCfg();sums()};
