@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.24.0
+  Version:    1.25.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.25.0 2026-12-29  Ny väntrumsjingel: storband och discopop med nedräkning.
   1.24.0 2026-12-29  Stressmusiken kommer de sista 5 sekunderna. 15 sekunder per fråga är förval.
   1.23.0 2026-12-29  Ny kategori: Snackisar 22-30 (24 frågor). De utländska udda frågorna tillbaka, men två av tre blir svenska.
   1.22.0 2026-12-29  Udda och tokigt är nu mest svenskt (19 av 24). Alla frågor om skämtpriset för forskning borttagna.
@@ -2649,7 +2650,7 @@ const wakeAudio=()=>{try{if(!ac){ac=new AudioContext;out=ac.createDynamicsCompre
 // Inspelad musik: slingorna (f1-f5) har 0,5 s marginal på var sida, spurterna (s1-s5) är exakt 10 s.
 let song=1,songs=[];const nextSong=()=>{if(!songs.length){songs=mix([1,2,3,4,5]);if(songs[4]===song)songs.reverse()}song=songs.pop()};
 const SPURT=5;                         // så många sekunder före noll börjar stressmusiken (högst 10)
-const AU={raw:{},buf:{},len:{lobby:36.923077,f1:16,f2:17.777778,f3:14.545455,f4:16,f5:14.545455,cf1:14.545455,cf2:16,cf3:13.333333,cf4:16,cf5:14.545455,final:30.476190}},ask4={};
+const AU={raw:{},buf:{},len:{lobby:60.952381,f1:16,f2:17.777778,f3:14.545455,f4:16,f5:14.545455,cf1:14.545455,cf2:16,cf3:13.333333,cf4:16,cf5:14.545455,final:30.476190}},ask4={};
 let stil='';                         // '' = frågesport (f1, s1 ...), 'c' = country (cf1, cs1 ...)
 const TRK=()=>['lobby','slut','fanfar','final','virvel','storvirvel',...[1,2,3,4,5].flatMap(n=>[stil+'f'+n,stil+'s'+n])];
 const loadMusic=()=>TRK().forEach(n=>{if(ask4[n])return;ask4[n]=1;fetch(`ljud/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){AU.raw[n]=b;unpack()}else ask4[n]=0}).catch(()=>{ask4[n]=0})});
