@@ -1,4 +1,4 @@
-# Nyårsspelet i Lundby 2026
+# Nyårsspelet i Lundby 2027
 
 Frågespel om året som gått. Öppna sidan på en stor skärm och låt gästerna skanna QR-koden.
 

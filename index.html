@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
-  Nyårsspelet i Lundby 2026 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.21.0
+  Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
+  Version:    1.21.1
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.21.1 2026-12-29  Namnet ändrat till Nyårsspelet i Lundby 2027, som på kortet.
   1.21.0 2026-12-29  Liten QR-kod på värdskärmen som förstoras vid klick. Mer plats för chatten.
   1.20.0 2026-12-29  Roligare väntrum: alla spelare syns på mobilerna, domarbordet skojar och det finns en chatt.
   1.19.0 2026-12-26  Mobilerna visar samma prisutdelning som värdskärmen, i samma takt.
@@ -40,7 +41,7 @@
 -->
 <html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Nyårsspelet i Lundby 2026</title>
+<meta name="robots" content="noindex"><title>Nyårsspelet i Lundby 2027</title>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#2c0a1e;--bg2:#6b1836;--ink:#fff4e6;--soft:#e9c3c0;--gold:#f3cf8e;--card:#451029;
@@ -2652,7 +2653,7 @@ const CARD='lundby26';                // fast rum, samma på alla värddatorer
 const room=location.hash.slice(1).toLowerCase();
 /^[a-z0-9]{8}$/.test(room)?player(room):store.get('ny26pin')===PINH?host():lock();
 // Pinkoden ligger bara som hash. Det är ett lås mot nyfikna, inte ett starkt skydd: sidan och koden är publika.
-function lock(){M.innerHTML=`${FOTO}<form class="ph join" id="pf"><h1 style="font-size:36px;text-shadow:0 2px 14px #000">Nyårsspelet i Lundby 2026</h1><label for="pn">Pinkod för den som styr spelet</label><input type="text" id="pn" inputmode="numeric" autocomplete="off" maxlength="6" required style="font-size:26px;letter-spacing:.3em;text-align:center"><p id="pe" role="alert" style="color:var(--gold);min-height:1.5em"></p><button class="go">Lås upp</button><p class="soft">Ska du spela? Skanna QR-koden på värdskärmen, då behövs ingen pinkod.</p></form>`;
+function lock(){M.innerHTML=`${FOTO}<form class="ph join" id="pf"><h1 style="font-size:36px;text-shadow:0 2px 14px #000">Nyårsspelet i Lundby 2027</h1><label for="pn">Pinkod för den som styr spelet</label><input type="text" id="pn" inputmode="numeric" autocomplete="off" maxlength="6" required style="font-size:26px;letter-spacing:.3em;text-align:center"><p id="pe" role="alert" style="color:var(--gold);min-height:1.5em"></p><button class="go">Lås upp</button><p class="soft">Ska du spela? Skanna QR-koden på värdskärmen, då behövs ingen pinkod.</p></form>`;
 $('#pn').focus();$('#pf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),v=$('#pn').value.trim();if(b.disabled)return;b.disabled=true;$('#pe').textContent='Kontrollerar …';
 try{const t=new TextEncoder,k=await crypto.subtle.importKey('raw',t.encode(v),'PBKDF2',false,['deriveBits']),x=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:t.encode('nyarsspelet-lundby-2026'),iterations:300000},k,256);
 if([...new Uint8Array(x)].map(n=>n.toString(16).padStart(2,'0')).join('')===PINH){store.set('ny26pin',PINH);wakeAudio();M.innerHTML='';host();return}
@@ -2769,7 +2770,7 @@ const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span>
 function draw(){const q=H.qs[H.i],P=H.ph;if(P!=='lobby'&&$('#qd').open)$('#qd').close();music({lobby:'lobby',q:'q',end:'end'}[P]||'');
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+CARD,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
-M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2026</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Klicka på QR-koden för att visa den stort, skanna med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
+M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2027</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Klicka på QR-koden för att visa den stort, skanna med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
 <div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${info()} Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
 ${ok?`<button class="qr" id="qm" aria-label="Visa QR-koden i stort format">${sq}<span>Visa stor</span></button>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();side();$('#qb').innerHTML=sq;$('#qu').textContent=url;
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
@@ -2818,7 +2819,7 @@ setInterval(()=>{const need=joined&&S&&(!S.pl.some(p=>p[0]===me.id)||(S.ph==='q'
 if(joined&&at&&Date.now()-at>9000&&L.up()){$('#net').hidden=false;$('#net').textContent='Väntar på värdskärmen …'}else if(L.up())$('#net').hidden=true;draw()},500);
 setInterval(()=>{const b=$('.bar i');if(b&&S?.ph==='q')b.style.transform=`scaleX(${Math.max(0,end-performance.now())/(S.dur*1000)})`},80);
 document.addEventListener('visibilitychange',()=>!document.hidden&&say());
-function form(){M.innerHTML=`${FOTO}<form class="ph join" id="jf"><h1 style="font-size:36px;text-shadow:0 2px 14px #000">Nyårsspelet i Lundby 2026</h1><label for="nm">Vad heter du?</label><input type="text" id="nm" maxlength="14" autocomplete="nickname" required placeholder="Namn eller smeknamn"><p>Välj figur: <b id="fn" aria-live="polite">${FIG[me.e]||''}</b></p><div class="em">${EMO.map(e=>`<button type="button" aria-pressed="${e===me.e}" aria-label="${FIG[e]}" data-e="${e}">${e}</button>`).join('')}</div><button class="go stick">Gå med</button></form>`;$('#nm').value=me.n;
+function form(){M.innerHTML=`${FOTO}<form class="ph join" id="jf"><h1 style="font-size:36px;text-shadow:0 2px 14px #000">Nyårsspelet i Lundby 2027</h1><label for="nm">Vad heter du?</label><input type="text" id="nm" maxlength="14" autocomplete="nickname" required placeholder="Namn eller smeknamn"><p>Välj figur: <b id="fn" aria-live="polite">${FIG[me.e]||''}</b></p><div class="em">${EMO.map(e=>`<button type="button" aria-pressed="${e===me.e}" aria-label="${FIG[e]}" data-e="${e}">${e}</button>`).join('')}</div><button class="go stick">Gå med</button></form>`;$('#nm').value=me.n;
 $('#jf').onclick=e=>{const x=e.target.dataset.e;if(x){me.e=x;$('#fn').textContent=FIG[x];M.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===x))}};
 $('#jf').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return;me.n=n;joined=true;since=Date.now();store.set('ny26me_'+room,me);awake();key='';say();draw()}}
 const mid=h=>M.innerHTML=`${FOTO}<div class="mid join">${h}</div>`;
