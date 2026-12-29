@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.21.1
+  Version:    1.22.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.22.0 2026-12-29  Udda och tokigt är nu mest svenskt (19 av 24). Alla frågor om skämtpriset för forskning borttagna.
   1.21.1 2026-12-29  Namnet ändrat till Nyårsspelet i Lundby 2027, som på kortet.
   1.21.0 2026-12-29  Liten QR-kod på värdskärmen som förstoras vid klick. Mer plats för chatten.
   1.20.0 2026-12-29  Roligare väntrum: alla spelare syns på mobilerna, domarbordet skojar och det finns en chatt.
@@ -2496,32 +2497,30 @@ const QUESTIONS=[
 ];
 // ---------- Udda och tokigt 2026 ----------
 const ODD=[
-["Vad försökte årets Ig Nobel-pristagare i fysik konstruera?","En pissoar som inte stänker","En tyst dammsugare","Ett paraply för hundar","En sko som knyter sig själv","Ig Nobelpriset går till forskning som först får folk att skratta och sedan att tänka."],
-["Vad grävde forskare ner i 25 länder för att undersöka jorden?","Kalsonger","Ostmackor","Telefonkataloger","Tomtar","Ju mer av bomullen som ätits upp, desto mer liv i jorden. Det gav ett Ig Nobelpris i år."],
-["Vilket djurs mjölk gav årets Ig Nobelpris i kemi?","Kackerlackans","Råttans","Igelkottens","Fladdermusens","Den är över tre gånger så energirik som komjölk. Skål!"],
-["Vad gjorde årets Ig Nobel-pristagare i biologi med giftormar?","Klev försiktigt på dem","Kittlade dem","Spelade flöjt för dem","Klädde dem i tröja","De testade på 116 ormar för att se när de biter. Forskarna hade skyddsstövlar."],
-["Vad handlade årets Ig Nobel-prisade medicinska studie om?","Hur man snyter sig","Hur man rapar","Varför man snarkar","Hur man håller sig","Studien är japansk och från 1977. Priset delades ut efter forskarens död."],
-["Vad tar överklassen oftare än andra, enligt årets Ig Nobelpris i ekonomi?","Godis från barn","Handdukar från hotell","Pennor från banken","Toapapper från krogen","Forskarna såg även annat oetiskt beteende. Inga namn nämnda."],
-["Vad körde en nederländsk tv-värd i över 110 km/h och slog världsrekord?","En motordriven träsko","Ett motordrivet badkar","En motordriven ost","En motordriven gungstol","Rekordet togs av Klaas van Kruistum. Byggaren har tidigare gjort världens snabbaste trädgårdsskjul."],
+["Vad var det misstänkta liket som kördes på en pirra genom Malmö i maj?","En sexdocka","En skyltdocka","En vaxfigur av kungen","En sovande turist","Dockan var nyköpt och betald. Polisen ska ha blivit både lättad och road."],
+["Varför sjönk en båt vid Smögenbryggan i juni?","En svensexa gungade för hårt","En säl hoppade ombord","Den var fullastad med räkor","Någon drog ur proppen","Alla klarade sig. Komikern Per Andersson ska ha bjudit de blöta gästerna på en runda."],
+["Varför gick en man omkring i Vadstena med en lie, så att polisen ryckte ut?","Han var med i en filminspelning","Han skulle klippa gräset","Han övade inför SM i slåtter","Han hade gått vilse från en maskerad","Det var en fredagsmorgon i augusti. Döden hade tydligen bokat tid."],
+["Hur länge höll två svenskar bollen i spel i ett enda pingisrally?","Drygt 18 timmar","Knappt 3 timmar","Drygt 9 timmar","Drygt 40 timmar","18 timmar, 33 minuter och 42 sekunder, i Malmö i oktober. De siktade på ett dygn."],
+["Vad var det för fel på artisten Jacub, etta på svenska Spotify i januari?","Han fanns inte","Han var efterlyst","Han var en papegoja","Han sjöng på fel hastighet","Låten ”Jag vet, du är inte min” var gjord med hjälp av AI och portades från Sverigetopplistan."],
+["Vad fick Wille Momark inte cykla Vätternrundan på, så att han gav sig ut på egen hand?","En höghjuling","En trampbåt","En barncykel","En tandemcykel med docka","Arrangören tyckte att idén var kul, men cykeln är inte lätt att få stopp på."],
+["Var har världens djupaste maratonlopp sprungits, enligt nya Guinness rekordbok?","I en gruva i Garpenberg","I Stockholms tunnelbana","I Öresundstunneln","I en vinkällare i Skåne","Loppet gick i zinkgruvan i Hedemora kommun."],
+["Vad har Sverige flest av i världen per invånare, enligt nya Guinness rekordbok?","Museer","Kaffebryggare","Dansband","Husvagnar","Omkring 1 600 stycken. De allra minsta länderna räknas inte med."],
+["Vad gjorde Jonas von Essen i en bergochdalbana på Liseberg för att slå världsrekord?","Rabblade huvudstäder","Åt surströmming","Löste korsord","Klippte håret","Rickard Sjöberg satt bredvid och läste upp länderna."],
+["Vad bildade 17 Södertäljescouter ihop med 800 andra för att slå världsrekord?","En jättelik scoutlilja","En jättelik korv med bröd","Ett mänskligt tält","Världens längsta knop","Det hände i Armenien i somras och filmades med drönare som bevis."],
+["Vilket galet resultat blev det när AIK mötte Brommapojkarna i Allsvenskan i oktober?","5–6","4–4","0–9","7–7","Det var årets målrikaste match i Allsvenskan."],
+["Vilken Abba-låt dansade kungen och Silvia till på Mamma Mia! The Party?","Dancing Queen","Fernando","Gimme! Gimme! Gimme!","Super Trouper","Samma låt som Abba framförde till deras bröllop 1976."],
+["Vad var speciellt med Alexander Skarsgårds skor på röda mattan?","De var genomskinliga","De var olika stora","De var gjorda av skumgummi","De lyste i mörkret","De bars till en guldig kostym och blev en av årets stora modediskussioner."],
+["Vad tröstade sig den övergivna apan Punch med och blev viral?","Ett gosedjur från Ikea","En dalahäst","En dammsugare","En ostbåge","Gosedjuret var förstås också en apa."],
+["Vilken seriefigur ville fira när Gävlebocken fyllde 60 år?","Älgen Hälge","Bamse","91:an Karlsson","Kronblom","Bocken har funnits sedan 1966 och brunnit ner ungefär varannan gång."],
+["Vilka dök upp vid en skola i Järfälla i januari?","Fyra vildsvin","Tre pingviner","En förrymd struts","Två älgar","Hon som filmade blev chockad. Vildsvinen blev också rädda och sprang ner i diket."],
+["Vilket djur var på rymmen i Molkom i år, enligt ett aprilskämt?","En känguru","En krokodil","En isbjörn","En dromedar","Den som gav sig ut och letade kunde ta det lugnt."],
+["Vilken jättelik sak i Avesta finns med i nya Guinness rekordbok?","En dalahäst","En ostkaka","En snusdosa","En träsko","Den är världens största dalahästskulptur."],
 ["Vad gjorde guldfisken Blub för att hamna i Guinness rekordbok?","Körde bil","Åkte skateboard","Spelade piano","Simmade baklänges","Bilen styrdes av fiskens rörelser. Han kom drygt 12 meter på en minut."],
-["Vad byggde en tysk av 65 000 legobitar i år?","En jättekorv","En toalettstol","Sin svärmor","En ölsejdel","Bratwursten blev omkring två meter lång. Världsrekord, förstås."],
-["Hur många ballonger drog en österrikare in genom näsan och ut genom munnen på en minut?","10","2","4","25","De var inte uppblåsta. Prova inte hemma, och särskilt inte vid bordet."],
-["Vilka invaderade en matbutik i tyska Burgsinn i år?","50 får","50 vildsvin","50 nudister","50 höns","De välte varor i gångarna medan personalen försökte få ut dem."],
-["Vilket djurs fylla i en spritbutik hade i november dragit in 290 000 dollar till ett djurhem?","En tvättbjörn","En räv","En gås","En igelkott","Den däckade på butikens toalett i Virginia, och i år har souvenirerna sålt som smör."],
 ["Vad dök upp i en rondell i Västerås i januari 2026?","En jättelik penis","En uppblåsbar gurka","En guldmålad toalett","En fem meter hög kebab","Den var tillfällig, men syntes tydligt."],
 ["Vad fick läkare i Toulouse plocka ut ur en patients ändtarm?","En granat från första världskriget","En baguette","Ett litet Eiffeltorn","En champagneflaska","Patienten sökte vård i år med ”extremt obehag”. Det kan man förstå."],
 ["Vad letade en man i Kansas City efter när han fastnade i tanken på en bajamaja?","Sin läsk","Sin vigselring","Sina löständer","Sin bilnyckel","Han satt fast i flera timmar innan brandmän klippte loss honom. Drycken var en Mountain Dew."],
 ["Varför stämde en tysk turist en restaurang i New York på 100 000 dollar?","Salsan var för stark","Ölet var för varmt","Korven var för kort","Kyparen skrattade åt honom","Det var den gröna salsan som fick honom att koka över."],
-["Vad hittades instoppat i strumpor på en flygplats i Peru?","3 000 tarantler","200 levande räkor","40 marsvin","500 papegojägg","Tre resenärer greps i november, misstänkta för djursmuggling."],
-["Vad försökte över 250 personer göra med jätteskulpturen ”Bönan” i Chicago?","Flytta den lite åt vänster","Äta upp den","Krama den i ett dygn","Rulla ner den i sjön","De ville flytta den sju tum, knappt två decimeter. Bara för att."],
-["Vad kom rullande på två elsparkcyklar i Charlotte i USA?","En soffa","Ett badkar","En julgran","En häst","Polisen delade bilden och passade på att påminna om trafiksäkerhet."],
-["Vad stal en björn i Kalifornien på Nalle Puhs 100-årsdag?","Honung","En röd tröja","En ballong","En låda öl","Jubileet inföll i oktober. Bättre kunde han inte ha firat."],
-["Vilken känd tv-bil gav ett museum i Illinois en fartbot från Brooklyn?","KITT från Knight Rider","Batmobilen","Bilen i Dukes of Hazzard","Scooby-Doos skåpbil","En liknande bil med samma skylt hade fastnat i en fartkamera."],
-["Vad tävlade man i när ett japanskt madrassföretag delade ut över två miljoner yen?","Att sova","Att snarka","Att bädda","Kuddkrig","Vinnaren fick ungefär 14 000 dollar. Bästa jobbet någonsin."],
-["Vad har forskare hittat ett 295 miljoner år gammalt avtryck av?","Ett rumphål","En kyss","En navel","En finne","Det tillhörde ett kräldjur som satte sig i lera, och kan vara världens äldsta."],
-["Vem utsågs till hedersmarskalk för en julparad i Tennessee?","En stekt korvmacka","En get med hatt","Tomtens svärmor","En snögubbe","Mackan är en lokal favorit i byn Leiper’s Fork utanför Nashville."],
-["Vart ledde ett felaktigt telefonnummer i en myndighetsvarning i Maryland?","Till en sexlinje","Till en pizzeria","Till en spådam","Till Vita huset","Det var under Thanksgiving, och resenärerna fick inte den hjälp de väntat sig."],
-["Vad eldade hundratals upp i Annapolis för att fira att våren kommit?","Sina strumpor","Sina räkningar","Sina kalsonger","Sina julgranar","Vinterstrumporna behövs inte längre när båtsäsongen börjar."]
+["Vad stal en björn i Kalifornien på Nalle Puhs 100-årsdag?","Honung","En röd tröja","En ballong","En låda öl","Jubileet inföll i oktober. Bättre kunde han inte ha firat."]
 ];
 // ---------- Testspel: helt andra frågor ----------
 const TESTQ=[
@@ -2539,7 +2538,6 @@ const TESTQ=[
 ["Vilken form har vombatens bajs?","Kuber","Stjärnor","Spiraler","Hjärtan","Kuberna rullar inte iväg, vilket är praktiskt när man markerar revir."],
 ["Vilket är Skottlands nationaldjur?","Enhörningen","Fåret","Loch Ness-odjuret","Haggisen","Den har funnits i det skotska riksvapnet i hundratals år."],
 ["Vilket djur förde Australien krig mot 1932?","Emun","Kängurun","Koalan","Kaninen","Armén skickade soldater med kulsprutor. Emuerna vann."],
-["Vad fick en forskare att sväva med magneter, tio år före sitt Nobelpris?","En groda","En korv","En hamster","Sin chef","Andre Geim är ensam om att ha fått både Ig Nobelpriset och Nobelpriset på egen hand."],
 ["Hur länge varade världens kortaste krig?","Cirka 40 minuter","Sex timmar","Två dygn","En vecka","Det stod mellan Storbritannien och Zanzibar 1896."],
 ["Vilken kroppsdel smakar fjärilar med?","Fötterna","Vingarna","Rumpan","Ögonen","De landar på en växt och känner direkt om den duger."],
 ["Vad är hippopotomonstrosesquippedaliofobi?","Rädsla för långa ord","Rädsla för flodhästar","Rädsla för svärmödrar","Rädsla för tomma glas","Den som hittade på namnet var inte snäll."],
