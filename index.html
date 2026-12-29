@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.26.0
+  Version:    1.27.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
   Uppdaterad: 2026-12-29
 
   Ändringslogg
+  1.27.0 2026-12-29  Förstapriset visas i väntrummet och hos vinnaren.
   1.26.0 2026-12-29  Knapp som förklarar poängräkningen, i väntrummet och på värdskärmen.
   1.25.0 2026-12-29  Ny väntrumsjingel: storband och discopop med nedräkning.
   1.24.0 2026-12-29  Stressmusiken kommer de sista 5 sekunderna. 15 sekunder per fråga är förval.
@@ -138,6 +139,8 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 .pr{margin:18px 0;padding-left:1.1em;display:grid;gap:12px}.pr li::marker{color:var(--gold)}.pr strong{color:var(--gold)}
 #pd p+p{margin-top:8px}#pd .go{margin-top:16px;width:100%}@media(min-width:900px){#pd{width:min(980px,90vw);font-size:clamp(20px,1.9vw,30px);padding:36px 44px}#pd h2{font-size:clamp(36px,3.4vw,56px)}}
 .wait .top>.kn{display:grid;gap:6px;flex:none}
+.pris{background:#2c0a1ecc;border:1px solid var(--gold);border-radius:14px;padding:10px 16px;font-size:clamp(17px,1.5vw,24px);width:fit-content;max-width:100%}.pris b{color:var(--gold)}
+@media(min-width:900px){.low button.qr,.low .qr{position:fixed;right:32px;bottom:24px;z-index:2}.low>div:first-child{padding-right:190px}}
 [hidden]{display:none!important}
 @media(max-width:760px){.lob,.two{grid-template-columns:minmax(0,1fr)}.lob{align-content:start}.qr{max-width:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -2641,11 +2644,12 @@ const move=(now,was)=>was&&was!==now?`<em class="${was>now?'up':'dn'}" title="Ti
 const chips=f=>Array.isArray(f)&&f.length?`<div class="fin">${f.slice(0,3).map(x=>`<span>${esc(x[1])} ${esc(x[2])}</span>`).join('')}</div>`:'';
 const fig=e=>FIG[e]?e:'';
 document.addEventListener('click',e=>{if(e.target.closest('[data-regler]'))$('#pd').showModal();else if(e.target.id==='px'||e.target.id==='pd')$('#pd').close()});
+const PRIS='<b>Förstapris:</b> en spaweekend';
 function stage(pl,o){const sh=o.pod?o.sh:0,at=p=>1+pl.filter(x=>x[3]>p[3]).length,T=pl.filter(x=>x[3]===pl[0][3]).map(x=>x[1]);
 const b=(k,c)=>{const p=pl[k];return!p?'<span></span>':k<sh?`<div class="${c} q0"><i>?</i>Plats ${k+1}</div>`:`<div class="${c} ${k===sh&&!o.dr?'new':''}"><i>${fig(p[2])}</i>${esc(p[1])}<br><b>${Number(p[3])||0}</b><br><span style="font-size:.75em">Plats ${at(p)}</span></div>`};
 const top=o.pod?(o.dr?(sh===3?'På tredje plats …':'Och vinnaren är …'):sh>=Math.min(pl.length,3)?'Dags för prisutdelning!':'Grattis, '+esc(pl[sh][1])+'!'):pl[0]?esc(T.length>3?T.length+' personer':T.join(' och '))+(o.tst?' vinner testspelet!':' vinner!'):'Slut!';
 const kvar=pl.slice(0,sh).map(p=>[p[0],fig(p[2]),p[1]]).sort((a,b)=>String(a[2]).localeCompare(String(b[2]),'sv'));
-return`<h1 class="ptop" id="ph">${top}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${o.pod&&pl.length>2?`<div style="display:grid;gap:12px;text-align:center"><p class="fact">${sh===3?'De här tre är på pallen, men i vilken ordning?':'Kvar är två. En av dem har vunnit.'}</p>${chips(kvar)}</div>`:''}${o.own||''}${pl.length>3&&!o.pod?`<div class="lead rest">${pl.slice(3).map(p=>`<div class="${p[0]===o.me?'me':''}">${at(p)}. ${fig(p[2])} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`).join('')}</div>`:''}`}
+return`<h1 class="ptop" id="ph">${top}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${o.pod&&pl.length>2?`<div style="display:grid;gap:12px;text-align:center"><p class="fact">${sh===3?'De här tre är på pallen, men i vilken ordning?':'Kvar är två. En av dem har vunnit.'}</p>${chips(kvar)}</div>`:''}${!o.pod&&!o.tst&&pl[0]?`<p class="pris" style="margin:0 auto">🧖 ${esc(T.length>3?T.length+' personer':T.join(' och '))} vinner en spaweekend!</p>`:''}${o.own||''}${pl.length>3&&!o.pod?`<div class="lead rest">${pl.slice(3).map(p=>`<div class="${p[0]===o.me?'me':''}">${at(p)}. ${fig(p[2])} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`).join('')}</div>`:''}`}
 const hem=(h,last,fin)=>`<section class="hem"><h2>${last?'Allt är avgjort':'Placeringarna är hemliga'}</h2>${last&&fin?.length?`<p>De här tre är på prispallen:</p>${chips(fin)}<p>Men i vilken ordning?</p>`:''}${(Array.isArray(h)?h:[]).slice(0,2).map(t=>`<p>${esc(String(t).slice(0,120))}</p>`).join('')}</section>`;
 const komm=a=>Array.isArray(a)&&a.length?`<section class="kom"><h2>Från domarbordet</h2>${a.slice(0,3).map(([e,t])=>`<p><span>${esc(e)}</span>${esc(String(t).slice(0,160))}</p>`).join('')}</section>`:'';
 // ---------- Fyrverkeri ----------
@@ -2828,7 +2832,7 @@ const ctl=(label,id)=>`<div class="row"><span class="soft grow" id="cnt"></span>
 function draw(){const q=H.qs[H.i],P=H.ph;if(P!=='lobby')for(const d of['#qd','#pd'])if($(d).open)$(d).close();music({lobby:'lobby',q:'q',end:'end'}[P]||'');
 if(P==='lobby'){const url=location.href.split('#')[0]+'#'+CARD,ok=/^https:/.test(url)||/^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
 let sq='';if(ok){const c=qrcode(0,'M');c.addData(url);c.make();sq=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
-M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2027</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Klicka på QR-koden för att visa den stort, skanna med mobilkameran och välj namn.</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
+M.innerHTML=`${FOTO}<div class="intro"><h1>Nyårsspelet i Lundby 2027</h1><aside id="side" aria-label="Chatt och kommentarer" hidden></aside><div class="low"><div><p class="lead0">Vem minns året bäst? Klicka på QR-koden för att visa den stort, skanna med mobilkameran och välj namn.</p><p class="pris">${PRIS}</p><h2 id="nn" style="font-size:clamp(22px,2.2vw,34px)"></h2><div class="ppl" id="ppl"></div>
 <div class="row"><button class="go" id="go">Starta spelet</button><button id="tt">Testspel</button><button id="mu">${mute?'Ljud på':'Ljud av'}</button><button data-regler>Så räknas poängen</button><button id="st">Inställningar och egna frågor</button>${ok?'<button id="cp">Kopiera länken</button>':''}</div><p class="soft">${info()} Tryck på ett namn för att ta bort spelaren.</p>${ok?`<p class="url soft">${esc(url)}</p>`:''}</div>
 ${ok?`<button class="qr" id="qm" aria-label="Visa QR-koden i stort format">${sq}<span>Visa stor</span></button>`:`<div class="warn" style="max-width:420px"><b>Filen är öppnad direkt från enheten.</b><br>Mobilerna kan inte nå den här. Lägg filen på en webbadress (https), öppna den adressen, så visas QR-koden.</div>`}</div></div>`;ppl();side();$('#qb').innerHTML=sq;$('#qu').textContent=url;
 M.querySelector('.qr svg')?.setAttribute('aria-label','QR-kod till spelet')}
@@ -2889,7 +2893,7 @@ const hi=`<div style="font-size:72px;line-height:1">${me.e}</div>`;
 if(ph==='ko')mid('<h2 style="font-size:34px">Du är inte med i spelet längre</h2><p>Värden tog bort dig, men du kan gå med på nytt.</p><button class="go" id="re">Gå med igen</button>');
 else if(late)mid(`${hi}<h2 style="font-size:30px">${late===1?'Spelet är inte igång än':'Ingen kontakt med nätet'}</h2><p>${late===1?'Det startar när värdskärmen är öppen.':'Kontrollera wifi eller mobildata.'}</p><p class="soft">Låt sidan vara öppen, så kommer du med automatiskt.</p><button id="rl">Försök igen</button><button data-regler>Så räknas poängen</button>`);
 else if(ph==='wait')mid(`${hi}<h2 style="font-size:34px">Ansluter …</h2><button data-regler>Så räknas poängen</button>`);
-else if(ph==='lobby'){M.innerHTML=`${FOTO}<div class="ph join wait"><div class="top"><div class="grow"><h2>${me.e} Du är med, ${esc(me.n)}!</h2><p class="soft" id="wn"></p></div><div class="kn"><button data-regler>Så räknas poängen</button><button id="ch">Byt namn</button></div></div><p class="jk" id="wj" aria-live="polite" hidden></p><div class="wp" id="wp"></div><section id="wc" hidden><div id="wl" role="log" aria-label="Chatt"></div><form id="wf"><input type="text" id="wt" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Skriv något till de andra" aria-label="Meddelande"><button class="go">Skicka</button></form></section></div>`;
+else if(ph==='lobby'){M.innerHTML=`${FOTO}<div class="ph join wait"><div class="top"><div class="grow"><h2>${me.e} Du är med, ${esc(me.n)}!</h2><p class="soft" id="wn"></p></div><div class="kn"><button data-regler>Så räknas poängen</button><button id="ch">Byt namn</button></div></div><p class="pris">${PRIS}</p><p class="jk" id="wj" aria-live="polite" hidden></p><div class="wp" id="wp"></div><section id="wc" hidden><div id="wl" role="log" aria-label="Chatt"></div><form id="wf"><input type="text" id="wt" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Skriv något till de andra" aria-label="Meddelande"><button class="go">Skicka</button></form></section></div>`;
 $('#wf').onsubmit=e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t||ut.length>2)return;ut.push({i:rnd(8),t});$('#wt').value='';say();room2()};old={};room2()}
 else if(ph==='get')mid(`<p>${S.tst?'Testspel, fråga':'Fråga'} ${S.i+1} av ${S.n}</p><h2 style="font-size:44px">Gör dig redo</h2>`);
 else if(ph==='q'){if(pick?.k===qk)mid(`${hi}<h2 style="font-size:36px">Svaret är inne</h2><p>Du valde ${esc(S.a[pick.a])}.</p>`);
