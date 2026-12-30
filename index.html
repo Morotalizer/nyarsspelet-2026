@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.27.0
+  Version:    1.27.1
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
-  Uppdaterad: 2026-12-29
+  Uppdaterad: 2026-12-30
 
   Ändringslogg
+  1.27.1 2026-12-30  Förstapriset heter nu ett lyxigt spaweekendpaket.
   1.27.0 2026-12-29  Förstapriset visas i väntrummet och hos vinnaren.
   1.26.0 2026-12-29  Knapp som förklarar poängräkningen, i väntrummet och på värdskärmen.
   1.25.0 2026-12-29  Ny väntrumsjingel: storband och discopop med nedräkning.
@@ -2644,12 +2645,12 @@ const move=(now,was)=>was&&was!==now?`<em class="${was>now?'up':'dn'}" title="Ti
 const chips=f=>Array.isArray(f)&&f.length?`<div class="fin">${f.slice(0,3).map(x=>`<span>${esc(x[1])} ${esc(x[2])}</span>`).join('')}</div>`:'';
 const fig=e=>FIG[e]?e:'';
 document.addEventListener('click',e=>{if(e.target.closest('[data-regler]'))$('#pd').showModal();else if(e.target.id==='px'||e.target.id==='pd')$('#pd').close()});
-const PRIS='<b>Förstapris:</b> en spaweekend';
+const PRIS='<b>Förstapris:</b> ett lyxigt spaweekendpaket';
 function stage(pl,o){const sh=o.pod?o.sh:0,at=p=>1+pl.filter(x=>x[3]>p[3]).length,T=pl.filter(x=>x[3]===pl[0][3]).map(x=>x[1]);
 const b=(k,c)=>{const p=pl[k];return!p?'<span></span>':k<sh?`<div class="${c} q0"><i>?</i>Plats ${k+1}</div>`:`<div class="${c} ${k===sh&&!o.dr?'new':''}"><i>${fig(p[2])}</i>${esc(p[1])}<br><b>${Number(p[3])||0}</b><br><span style="font-size:.75em">Plats ${at(p)}</span></div>`};
 const top=o.pod?(o.dr?(sh===3?'På tredje plats …':'Och vinnaren är …'):sh>=Math.min(pl.length,3)?'Dags för prisutdelning!':'Grattis, '+esc(pl[sh][1])+'!'):pl[0]?esc(T.length>3?T.length+' personer':T.join(' och '))+(o.tst?' vinner testspelet!':' vinner!'):'Slut!';
 const kvar=pl.slice(0,sh).map(p=>[p[0],fig(p[2]),p[1]]).sort((a,b)=>String(a[2]).localeCompare(String(b[2]),'sv'));
-return`<h1 class="ptop" id="ph">${top}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${o.pod&&pl.length>2?`<div style="display:grid;gap:12px;text-align:center"><p class="fact">${sh===3?'De här tre är på pallen, men i vilken ordning?':'Kvar är två. En av dem har vunnit.'}</p>${chips(kvar)}</div>`:''}${!o.pod&&!o.tst&&pl[0]?`<p class="pris" style="margin:0 auto">🧖 ${esc(T.length>3?T.length+' personer':T.join(' och '))} vinner en spaweekend!</p>`:''}${o.own||''}${pl.length>3&&!o.pod?`<div class="lead rest">${pl.slice(3).map(p=>`<div class="${p[0]===o.me?'me':''}">${at(p)}. ${fig(p[2])} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`).join('')}</div>`:''}`}
+return`<h1 class="ptop" id="ph">${top}</h1><div class="pod">${b(1,'p2')}${b(0,'p1')}${b(2,'p3')}</div>${o.pod&&pl.length>2?`<div style="display:grid;gap:12px;text-align:center"><p class="fact">${sh===3?'De här tre är på pallen, men i vilken ordning?':'Kvar är två. En av dem har vunnit.'}</p>${chips(kvar)}</div>`:''}${!o.pod&&!o.tst&&pl[0]?`<p class="pris" style="margin:0 auto">🧖 ${esc(T.length>3?T.length+' personer':T.join(' och '))} vinner ett lyxigt spaweekendpaket!</p>`:''}${o.own||''}${pl.length>3&&!o.pod?`<div class="lead rest">${pl.slice(3).map(p=>`<div class="${p[0]===o.me?'me':''}">${at(p)}. ${fig(p[2])} ${esc(p[1])}<b>${Number(p[3])||0}</b></div>`).join('')}</div>`:''}`}
 const hem=(h,last,fin)=>`<section class="hem"><h2>${last?'Allt är avgjort':'Placeringarna är hemliga'}</h2>${last&&fin?.length?`<p>De här tre är på prispallen:</p>${chips(fin)}<p>Men i vilken ordning?</p>`:''}${(Array.isArray(h)?h:[]).slice(0,2).map(t=>`<p>${esc(String(t).slice(0,120))}</p>`).join('')}</section>`;
 const komm=a=>Array.isArray(a)&&a.length?`<section class="kom"><h2>Från domarbordet</h2>${a.slice(0,3).map(([e,t])=>`<p><span>${esc(e)}</span>${esc(String(t).slice(0,160))}</p>`).join('')}</section>`:'';
 // ---------- Fyrverkeri ----------
