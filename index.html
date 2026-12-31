@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
   Nyårsspelet i Lundby 2027 - frågespel för mobilen med värdskärm och QR-kod
-  Version:    1.27.1
+  Version:    1.28.0
   Författare: Tatsumi (byggt med Claude)
   Skapad:     2026-12-25
-  Uppdaterad: 2026-12-30
+  Uppdaterad: 2026-12-31
 
   Ändringslogg
+  1.28.0 2026-12-31  Ny kategori: Grustäkter (20 frågor).
   1.27.1 2026-12-30  Förstapriset heter nu ett lyxigt spaweekendpaket.
   1.27.0 2026-12-29  Förstapriset visas i väntrummet och hos vinnaren.
   1.26.0 2026-12-29  Knapp som förklarar poängräkningen, i väntrummet och på värdskärmen.
@@ -158,7 +159,7 @@ dialog h2{font-size:30px}dialog form,.set{display:grid;gap:12px}
 <dialog id="qd" aria-label="QR-kod till spelet"><div id="qb"></div><p>Skanna med mobilkameran</p><p id="qu"></p><button id="qx" class="go">Stäng</button></dialog>
 <dialog id="dlg" aria-labelledby="dh"><div class="set">
 <div class="top"><h2 id="dh">Inställningar</h2><button id="dx">Klar</button></div>
-<fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="padding:0">Kategorier, välj flera för att blanda</legend><label class="row"><input type="checkbox" id="k_a" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_t" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_u" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_e" class="ck"> <span></span></label></fieldset>
+<fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="padding:0">Kategorier, välj flera för att blanda</legend><label class="row"><input type="checkbox" id="k_a" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_t" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_u" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_g" class="ck"> <span></span></label><label class="row"><input type="checkbox" id="k_e" class="ck"> <span></span></label></fieldset>
 <label>Antal frågor totalt <select id="ant"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="0">Alla valda</option></select></label>
 <p class="soft" id="inf" role="status"></p>
 <label>Tid per fråga <select id="dur"><option value="15">15 sekunder</option><option value="20">20 sekunder</option><option value="30">30 sekunder</option><option value="45">45 sekunder</option></select></label>
@@ -2555,6 +2556,28 @@ const ODD=[
 ["Vad eldade hundratals upp i Annapolis för att fira att våren kommit?","Sina strumpor","Sina räkningar","Sina kalsonger","Sina julgranar","Vinterstrumporna behövs inte längre när båtsäsongen börjar."]
 ];
 const ODD_SE=19;                       // så många först i ODD är svenska, de prioriteras vid lottningen
+// ---------- Grustäkter ----------
+const GRUS=[
+["Vilken fågel gräver gärna sitt bo i grustäkternas branta sandväggar?", "Backsvala", "Koltrast", "Fiskmås", "Pilgrimsfalk", "Backsvalan gräver gångar rakt in i sandväggen. Ofta bor många par tillsammans."],
+["Hur bildades rullstensåsarna, där mycket av gruset finns?", "Av inlandsisens smältvatten", "Av vulkanutbrott", "Av jordbävningar", "Av vikingar med tid över", "Isälvar under och framför inlandsisen lämnade kvar sten, grus och sand."],
+["Vad används i dag ofta i stället för naturgrus?", "Krossat berg", "Krossat glas", "Gamla kaffebönor", "Finmald asfalt", "Bergkross har tagit över det mesta, så att grusåsarna kan sparas."],
+["Varför vill man helst spara grusåsarna?", "De renar och lagrar grundvatten", "De stoppar mobilstrålning", "De håller nere vinden", "De är fulla av guld", "Många kommuner hämtar sitt dricksvatten ur just åsar."],
+["Vad har staten sedan 1996 en särskild skatt på?", "Naturgrus", "Matjord", "Snö", "Granitblock", "Skatten ska få fler att välja krossat berg i stället."],
+["Vad är störst enligt geologerna?", "Block", "Sten", "Grus", "Sand", "Ordningen från störst till minst är block, sten, grus, sand, silt och ler."],
+["Efter vem är makadam uppkallat?", "En skotsk vägbyggare", "En fransk kung", "En svensk grushandlare", "En italiensk glassmakare", "John Loudon McAdam byggde vägar av krossad sten i början av 1800-talet."],
+["Vad betyder 0–16 på en hög med grus?", "Kornens storlek i millimeter", "Åldersgränsen", "Vikten i ton", "Öppettiderna", "Allt från det finaste dammet upp till stenar på 16 millimeter."],
+["Vad väger en kubikmeter grus ungefär?", "1,7 ton", "170 kilo", "600 kilo", "6 ton", "Därför blir släpkärran överlastad långt innan den ser full ut."],
+["Varför är ökensand dålig i betong?", "Kornen är för runda och fina", "Den är för varm", "Den är för salt", "Kameler har gått på den", "Vinden har slipat kornen, så de fäster sämre i varandra."],
+["Vad kallas sand, grus och sten i betong?", "Ballast", "Knaster", "Pålägg", "Fyllo", "Ballasten är det mesta av betongen. Cement och vatten limmar ihop den."],
+["Vilken grusås går genom centrala Stockholm?", "Brunkebergsåsen", "Badelundaåsen", "Hallandsåsen", "Landåsen", "Stora delar grävdes bort när staden växte, men Brunkebergstunneln går rakt igenom det som är kvar."],
+["Vilket råmaterial använder världen mest av, näst efter vatten?", "Sand och grus", "Olja", "Järnmalm", "Kaffe", "FN räknar med ungefär 50 miljarder ton om året."],
+["Vad är det man gör med en grustäkt när den är färdiggrävd?", "Efterbehandlar den", "Dammsuger den", "Pensionerar den", "Asfalterar den", "Slänterna jämnas ut och platsen blir till exempel skog, badsjö eller betesmark."],
+["Vilket sällsynt djur kan trivas i gamla sandtäkter?", "Sandödla", "Bäver", "Järv", "Bergatroll", "Sandödlan lägger sina ägg i varm, bar sand."],
+["Varför ska man aldrig leka i en grustäkts branta väggar?", "De kan rasa utan förvarning", "Gruset är giftigt", "Fåglarna anfaller", "Man får grus i korven", "Torr sand och grus kan rasa på några sekunder och begrava en människa."],
+["Vad gör ett sorteringsverk i en grustäkt?", "Delar upp gruset efter storlek", "Tvättar bilarna", "Väger lastbilarna", "Skiljer bra grus från elakt grus", "Gruset skakas genom siktar med olika stora hål."],
+["Vad är singel, förutom någon som letar på Tinder?", "Rundade små stenar", "Krossad granit", "Fin strandsand", "Grus av bara en färg", "Singel är naturligt rundad och siktad, så att sand och damm är borta."],
+["Vad är bärlager?", "Grus som bär upp en väg", "En hylla för sylt", "Ett förråd för lingon", "Ett gäng starka grusgubbar", "Det ligger under asfalten och sprider tyngden från trafiken."],
+["Vad behövs normalt för att sälja grus från en egen täkt?", "Tillstånd enligt miljöbalken", "Jaktlicens", "Kungens underskrift", "En stor spade, inget mer", "Den som bara tar grus till sin egen gård har enklare regler."]];
 // ---------- Snackisar för 22-30 ----------
 const UNG=[
 ["Vilken låt var mest spelad i Sverige på Spotify 2026?","Lush Life","My System","Midnight Sun","Man I Need","Zara Larssons låt är elva år gammal. 2026 var tydligen det nya 2016."],
@@ -2722,7 +2745,7 @@ await new Promise(r=>setTimeout(r,1000));$('#pe').textContent='Fel pinkod. Förs
 
 // ================= VÄRD =================
 function host(){
-let cfg=Object.assign({dur:15,shuf:false,off:[],own:[],mus:true,chatt:true,kat:{a:true,t:true,u:true,e:true},ant:20},store.get('ny26cfg'));cfg.kat={a:true,t:true,u:true,e:true,...cfg.kat};if(!cfg.v15){cfg.dur=15;cfg.v15=1;store.set('ny26cfg',cfg)}MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
+let cfg=Object.assign({dur:15,shuf:false,off:[],own:[],mus:true,chatt:true,kat:{a:true,t:true,u:true,g:true,e:true},ant:20},store.get('ny26cfg'));cfg.kat={a:true,t:true,u:true,g:true,e:true,...cfg.kat};if(!cfg.v15){cfg.dur=15;cfg.v15=1;store.set('ny26cfg',cfg)}MU.on=cfg.mus;stil=cfg.stil==='c'?'c':'';addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 const saveCfg=()=>store.set('ny26cfg',cfg);
 const fresh=()=>({room:CARD,g:Date.now(),ph:'lobby',i:0,qs:[],pl:{},ko:[],ans:{}});
 let H=store.get('ny26host');if(!H||Date.now()-(H.at||0)>6*36e5){const old=H?.room;H=fresh();if(old)H.room=old}
@@ -2731,15 +2754,15 @@ let t0=0,seq=0,tick,tm=[],seen={};
 const HID=rnd(12),born=Date.now();let paused=false;
 const bases=()=>[...new Set([CARD,H.room])].map(x=>'nyar2026/'+x+'/');   // äldre länkar från samma dator fungerar också
 function yieldTo(){paused=true;stop();music('');M.innerHTML=`${FOTO}<div class="mid join"><h2 style="font-size:32px">Spelet styrs från en annan skärm</h2><p>Bara en värdskärm kan vara igång åt gången.</p><button class="go" id="tk">Ta över här</button></div>`;$('#tk').onclick=()=>location.reload()}
-const KAT={a:'Årets händelser',t:'Udda och tokigt 2026',u:'Snackisar 22–30',e:'Egna frågor'};
-const pool=()=>[...QUESTIONS.map(q=>['a',q]),...ODD.map(q=>['t',q]),...UNG.map(q=>['u',q]),...cfg.own.map(q=>['e',q])];
+const KAT={a:'Årets händelser',t:'Udda och tokigt 2026',u:'Snackisar 22–30',g:'Grustäkter',e:'Egna frågor'};
+const pool=()=>[...QUESTIONS.map(q=>['a',q]),...ODD.map(q=>['t',q]),...UNG.map(q=>['u',q]),...GRUS.map(q=>['g',q]),...cfg.own.map(q=>['e',q])];
 const act=k=>pool().filter(([c,q])=>(k?c===k:cfg.kat[c])&&!cfg.off.includes(q[0]));
 const antal=()=>Math.min(cfg.ant||999,act().length);
 // Egna frågor går först in, resten delas lika mellan valda kategorier. Frågor från förra omgången väljs sist.
 function pick(){const n=antal(),used=store.get('ny26used')||[],se=new Set(ODD.slice(0,ODD_SE).map(q=>q[0])),
 blanda=l=>{const A=l.filter(x=>se.has(x[1][0])),B=l.filter(x=>!se.has(x[1][0])),o=[];while(A.length||B.length)o.push(...A.splice(0,2),...B.splice(0,1));return o},
 fresh=k=>cfg.kat[k]?(k==='t'?blanda(mix(act(k))):mix(act(k))).sort((x,y)=>used.lastIndexOf(x[1][0])-used.lastIndexOf(y[1][0])):[];
-const G=[fresh('a'),fresh('t'),fresh('u')];let o=fresh('e').slice(0,n);while(o.length<n){const g=G.shift();if(g.length)o.push(g.shift());G.push(g)}
+const G=Object.keys(KAT).filter(k=>k!=='e').map(fresh);let o=fresh('e').slice(0,n);while(o.length<n&&G.some(g=>g.length)){const g=G.shift();if(g.length)o.push(g.shift());G.push(g)}
 store.set('ny26used',[...used,...o.map(x=>x[1][0])].slice(-200));
 const P=pool().map(x=>x[1][0]);return cfg.shuf||new Set(o.map(x=>x[0])).size>1?mix(o).map(x=>x[1]):o.map(x=>x[1]).sort((x,y)=>P.indexOf(x[0])-P.indexOf(y[0]))}
 const info=()=>{const n=antal(),k=Object.keys(KAT).filter(k=>cfg.kat[k]&&act(k).length).map(k=>KAT[k]);return n?`${n} frågor från ${k.join(' + ')}, ${cfg.dur} sekunder per fråga, cirka ${Math.max(1,Math.round(n*(cfg.dur*.7+18)/60))} minuter.`:'Inga frågor valda. Välj minst en kategori i inställningarna.'};
@@ -2853,7 +2876,7 @@ cp(){navigator.clipboard?.writeText($('.url').textContent).then(()=>b.textConten
 addEventListener('keydown',e=>{if(paused||$('#dlg').open||$('#pd').open||e.repeat||e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(H.ph==='rev')next();else if(H.ph==='q')reveal()}});
 const sums=()=>{for(const k in KAT){const e=$('#k_'+k);e.checked=!!cfg.kat[k];e.nextElementSibling.textContent=`${KAT[k]} (${act(k).length})`}$('#inf').textContent=info();$('#qc').textContent=`(${act().length} att välja bland)`};
 function qlist(){$('#dur').value=cfg.dur;$('#ant').value=cfg.ant;$('#shuf').checked=cfg.shuf;$('#mus').checked=cfg.mus;$('#cht').checked=cfg.chatt;$('#sti').value=stil;sums();let last='';
-$('#ql').innerHTML=pool().map(([k,q],i)=>{if(!cfg.kat[k])return'';const h=k!==last?`<li style="border:0"><h3>${KAT[k]}</h3></li>`:'';last=k;return h+`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${k==='e'?`<button data-del="${i-QUESTIONS.length-ODD.length-UNG.length}">Ta bort</button>`:''}</li>`}).join('')}
+$('#ql').innerHTML=pool().map(([k,q],i)=>{if(!cfg.kat[k])return'';const h=k!==last?`<li style="border:0"><h3>${KAT[k]}</h3></li>`:'';last=k;return h+`<li><label><input type="checkbox" data-i="${i}" ${cfg.off.includes(q[0])?'':'checked'}><span>${esc(q[0])}</span></label>${k==='e'?`<button data-del="${i-QUESTIONS.length-ODD.length-UNG.length-GRUS.length}">Ta bort</button>`:''}</li>`}).join('')}
 for(const k in KAT)$('#k_'+k).onchange=e=>{cfg.kat={...cfg.kat,[k]:e.target.checked};saveCfg();qlist()};
 $('#ant').onchange=e=>{cfg.ant=+e.target.value;saveCfg();sums()};
 $('#ql').onchange=e=>{const q=pool()[e.target.dataset.i][1][0];cfg.off=cfg.off.filter(x=>x!==q);if(!e.target.checked)cfg.off.push(q);saveCfg();sums()};
